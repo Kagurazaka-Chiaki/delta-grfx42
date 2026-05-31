@@ -1,0 +1,21 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+if(NOT TARGET glfw)
+  find_dependency(glfw3 CONFIG REQUIRED)
+endif()
+
+if(NOT TARGET Vulkan::Vulkan)
+  find_dependency(Vulkan REQUIRED)
+endif()
+
+if(NOT TARGET Volk::Volk)
+  find_dependency(Volk REQUIRED)
+endif()
+
+if(NOT TARGET VMA::VMA)
+  find_dependency(VMA REQUIRED)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/DeltaGrfxTargets.cmake")

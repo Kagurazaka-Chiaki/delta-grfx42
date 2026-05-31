@@ -1,0 +1,106 @@
+set(DELTA_GRFX_COORDINATE_HEADERS
+    coordinate/canvas.hpp
+    coordinate/ndc.hpp
+    coordinate/space.hpp
+    coordinate/texture.hpp
+    coordinate/transform.hpp
+)
+
+set(DELTA_GRFX_MESH_HEADERS
+    mesh/builtins.hpp
+    mesh/mesh_data.hpp
+    mesh/tangent.hpp
+)
+
+set(DELTA_GRFX_ASSET_HEADERS
+    asset/asset_id.hpp
+    asset/builtin/catalog.hpp
+    asset/builtin/provider.hpp
+    asset/import_result.hpp
+    asset/gltf/gltf_accessor_reader.hpp
+    asset/gltf/gltf_document.hpp
+    asset/gltf/gltf_fact_importer.hpp
+    asset/gltf/gltf_node_transform.hpp
+    asset/gltf/static_mesh/cook.hpp
+    asset/gltf/static_mesh/geometry.hpp
+    asset/gltf/static_mesh/material.hpp
+    asset/gltf/static_mesh/scene.hpp
+    asset/material/material_asset.hpp
+    asset/material/material_loader.hpp
+    asset/mesh/static_mesh_asset.hpp
+    asset/model/model_address.hpp
+    asset/model/model_asset.hpp
+    asset/model/model_asset_builder.hpp
+    asset/model/model_bounds.hpp
+    asset/model/model_cook_plan.hpp
+    asset/model/model_diagnostic.hpp
+    asset/model/model_fact.hpp
+    asset/model/model_fact_graph.hpp
+    asset/model/model_patch.hpp
+    asset/model/model_product.hpp
+    asset/model/model_product_cache.hpp
+    asset/model/model_provenance.hpp
+    asset/model/model_schema.hpp
+    asset/reflection.hpp
+    asset/reload_tracker.hpp
+    asset/source/asset_source_id.hpp
+    asset/source/source_range.hpp
+    asset/source/source_uri.hpp
+    asset/texture/texture_asset.hpp
+    asset/texture/hdr_texture_loader.hpp
+    asset/texture/texture_loader.hpp
+    image/pixel_format.hpp
+)
+
+set(DELTA_GRFX_SHADER_HEADERS
+    shader/binding_layout.hpp
+    shader/glsl_compiler.hpp
+    shader/glsl_toolchain.hpp
+    shader/slang_compiler.hpp
+    shader/slang_toolchain.hpp
+    shader/source.hpp
+    shader/subprocess_compiler.hpp
+)
+
+set(DELTA_GRFX_CAMERA_HEADERS
+    camera/camera.hpp
+    camera/framing.hpp
+    camera/projection_edit.hpp
+    camera/projection.hpp
+    camera/rig.hpp
+    camera/rigs/free_look_rig.hpp
+    camera/rigs/orbit_rig.hpp
+    camera/rigs/trackball_rig.hpp
+    camera/view.hpp
+)
+
+set(DELTA_GRFX_SCENE_HEADERS
+    scene/entity_preset.hpp
+    scene/component/registration.hpp
+    scene/component/storage.hpp
+    scene/component/registry.hpp
+    scene/component/hierarchy/component.hpp
+    scene/component/hierarchy/schema.hpp
+    scene/component/identity/component.hpp
+    feature/model/component.hpp
+    feature/camera/component.hpp
+    feature/camera/world_camera.hpp
+    scene/component/transform/component.hpp
+    scene/component/transform/policy.hpp
+    feature/directional_light/component.hpp
+    feature/directional_light/preset.hpp
+    feature/point_light/component.hpp
+    feature/point_light/preset.hpp
+    scene/entity.hpp
+    scene/entity_guid_format.hpp
+    scene/entity_ref.hpp
+    scene/hierarchy.hpp
+    scene/parent_ref.hpp
+    scene/query.hpp
+    scene/server.hpp
+    scene/schema.hpp
+    scene/scene_config.hpp
+    scene/tree_format.hpp
+    scene/validation.hpp
+    scene/world.hpp
+)

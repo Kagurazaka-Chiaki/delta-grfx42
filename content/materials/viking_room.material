@@ -1,0 +1,9 @@
+{
+  "name": "VikingRoom",
+  "base_color": [1.0, 1.0, 1.0, 1.0],
+  "base_color_texture": {
+    "uri": "content://textures/viking_room.png",
+    "v_origin": "bottom"
+  },
+  "alpha_mode": "opaque"
+}

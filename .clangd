@@ -1,0 +1,23 @@
+CompileFlags:
+  Add:
+    - -clang:-std=c++23
+    - -Wconversion
+    - -Wsign-conversion
+    - -Wshadow
+    - -Wold-style-cast
+    - -Wextra-semi
+  Remove:
+    - /std:c++*
+    - -std:c++*
+  CompilationDatabase: build/windows-clangcl-llvmcov
+
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: None
+  # Suppress:
+  #   # - "*"
+  #   - Wall
+
+---
+If:
+  PathMatch: .*/third_party/.*

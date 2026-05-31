@@ -1,0 +1,5 @@
+{
+  "name": "Default",
+  "base_color": [0.8, 0.8, 0.8, 1.0],
+  "alpha_mode": "opaque"
+}

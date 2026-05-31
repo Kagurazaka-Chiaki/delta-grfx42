@@ -1,0 +1,61 @@
+set(DELTA_GRFX_FEATURE_SOURCES
+    feature/builtin.cpp
+    feature/camera/commands.cpp
+    feature/camera/feature.cpp
+    feature/camera/persist.cpp
+    feature/camera/schema.cpp
+    feature/camera/world_camera.cpp
+    feature/directional_light/feature.cpp
+    feature/directional_light/persist.cpp
+    feature/directional_light/render_extract.cpp
+    feature/directional_light/schema.cpp
+    feature/model/feature.cpp
+    feature/model/persist.cpp
+    feature/model/render_extract.cpp
+    feature/model/schema.cpp
+    feature/point_light/feature.cpp
+    feature/point_light/persist.cpp
+    feature/point_light/render_feature.cpp
+    feature/point_light/schema.cpp
+    feature/skybox/feature.cpp
+    feature/skybox/persist.cpp
+    feature/skybox/render_feature.cpp
+    feature/skybox/schema.cpp
+    feature/static_mesh/feature.cpp
+    feature/static_mesh/persist.cpp
+    feature/static_mesh/render_extract.cpp
+    feature/static_mesh/schema.cpp
+)
+
+set(DELTA_GRFX_FEATURE_HEADERS
+    feature/builtin.hpp
+    feature/camera/commands.hpp
+    feature/camera/component.hpp
+    feature/camera/persist.hpp
+    feature/camera/schema.hpp
+    feature/camera/world_camera.hpp
+    feature/directional_light/component.hpp
+    feature/directional_light/persist.hpp
+    feature/directional_light/preset.hpp
+    feature/directional_light/render_extract.hpp
+    feature/model/component.hpp
+    feature/model/persist.hpp
+    feature/model/render_extract.hpp
+    feature/point_light/component.hpp
+    feature/point_light/persist.hpp
+    feature/point_light/preset.hpp
+    feature/point_light/render_feature.hpp
+    feature/skybox/component.hpp
+    feature/skybox/persist.hpp
+    feature/skybox/preset.hpp
+    feature/skybox/render_feature.hpp
+    feature/static_mesh/component.hpp
+    feature/static_mesh/persist.hpp
+    feature/static_mesh/preset.hpp
+    feature/static_mesh/render_extract.hpp
+)
+
+set(DELTA_GRFX_FEATURE_SOURCE_FILES)
+foreach(feature_source IN LISTS DELTA_GRFX_FEATURE_SOURCES)
+    list(APPEND DELTA_GRFX_FEATURE_SOURCE_FILES "${PROJECT_SOURCE_DIR}/src/${feature_source}")
+endforeach()

@@ -1,0 +1,222 @@
+# 基于 LLVM 风格的 C++ 代码格式化配置文件 个人修改版
+
+Language: Cpp
+
+# 解析和格式化与此标准兼容的 C++
+Standard: Latest # C++20
+
+# LLVM
+# Google
+# Chromium
+# Mozilla
+# WebKit
+# Microsoft
+# GNU
+BasedOnStyle: LLVM
+
+# 缩进
+UseTab:                  Never
+UseCRLF:                 false
+TabWidth:                8
+IndentWidth:             4
+ColumnLimit:             0
+IndentCaseLabels:        true
+IndentPPDirectives:      BeforeHash
+
+# 指定访问修饰符应具有自己的缩进级别
+IndentAccessModifiers:   false
+AccessModifierOffset:    -2
+
+ContinuationIndentWidth: 4
+
+
+# 在大括号前换行:
+# Attach     - 始终将大括号附加到周围的上下文
+# Linux      - 与 Attach 类似，除函数、命名空间和类定义
+# Mozilla    - 与 Attach 类似，除枚举、函数、记录定义
+# Stroustrup - 与 Attach 类似，除函数定义、catch、else
+# Allman     - 总是在大括号前换行
+# GNU        - 总是在大括号前换行，并对于控制语句的大括号增加额外的缩进
+# WebKit     - 在函数前换行
+# 注：这里认为语句块也属于函数
+BreakBeforeBraces: Custom
+
+# 大括号换行
+# 当 BreakBeforeBraces 设置为 Custom 时生效
+BraceWrapping:
+  AfterCaseLabel:        false
+  # class 定义后面
+  AfterClass:            false
+  # 控制语句后面
+  AfterControlStatement: Never
+  # enum 定义后面
+  AfterEnum:             false
+  # 函数定义后面
+  AfterFunction:         false
+  # 命名空间定义后面
+  AfterNamespace:        false
+  # struct 定义后面
+  AfterStruct:           false
+  # union 定义后面
+  AfterUnion:            false
+  # extern 之后
+  AfterExternBlock:      false
+  # catch 之前
+  BeforeCatch:           false
+  # else 之前
+  BeforeElse:            false
+  # 缩进大括号
+  IndentBraces:          false
+  # 分离空函数
+  SplitEmptyFunction:    false
+  # 分离空语句
+  SplitEmptyRecord:      true
+  # 分离空命名空间
+  SplitEmptyNamespace:   false
+
+# 允许短的 if 语句保持在同一行
+AllowShortIfStatementsOnASingleLine: WithoutElse
+
+# 允许短的循环保持在同一行
+AllowShortLoopsOnASingleLine:        true
+
+# 保留在块开始处的空行
+KeepEmptyLinesAtTheStartOfBlocks:    true
+
+# 连续空行的最大数量
+MaxEmptyLinesToKeep:                 2
+
+# 在赋值运算符之前添加空格
+SpaceBeforeAssignmentOperators:      true
+
+# 在 C 风格类型转换后添加空格
+SpaceAfterCStyleCast:                true
+
+# 在尾随的评论前添加的空格数 //
+SpacesBeforeTrailingComments:        1
+
+SpaceAfterLogicalNot:               false
+SpaceAfterTemplateKeyword:          false
+SpaceBeforeCpp11BracedList:         false
+SpaceBeforeCtorInitializerColon:    true
+SpaceBeforeInheritanceColon:        true
+SpaceBeforeParens:                  ControlStatements
+SpaceBeforeRangeBasedForLoopColon:  false
+SpaceInEmptyParentheses:            false
+SpacesInAngles:                     false
+SpacesInCStyleCastParentheses:      false
+SpacesInContainerLiterals:          false
+SpacesInParentheses:                false
+SpacesInSquareBrackets:             false
+
+# 指针和引用的对齐: Left, Right, Middle
+PointerAlignment:    Right
+
+# 允许排序 #include，并按 IncludeCategories 自动分组。
+# 不同 include 类别之间由 clang-format 插入空行。
+SortIncludes:      CaseInsensitive
+IncludeBlocks:     Regroup
+IncludeCategories:
+  # 项目内模块 include
+  - Regex:           '^"(asset|camera|command|core|editor|engine|geometry|input|math|mesh|platform|render|rhi|scene|shader|ui)/.*"'
+    Priority:        1
+
+  # LLVM / Clang 风格 quoted include
+  - Regex:           '^"(llvm|llvm-c|clang|clang-c)/'
+    Priority:        2
+    SortPriority:    2
+    CaseSensitive:   true
+
+  # 第三方库 include
+  - Regex:           '^((<|")(SDL3|GLFW|glad|vulkan|volk|vk_mem_alloc|glm|imgui|spdlog|fmt|tinyobjloader|tiny_obj_loader|stb_image|doctest|gtest|gmock|isl|json)/?.*)'
+    Priority:        3
+
+  # 标准库 / 系统头
+  - Regex:           '^<.*>'
+    Priority:        4
+
+  # 兜底：quoted include 或其它特殊 include
+  - Regex:           '.*'
+    Priority:        5
+    SortPriority:    0
+
+# 普通 include：允许 clang-format 在 block 内排序。
+# 有宏前置依赖的 include：用 clang-format off/on 把整段保护起来。
+# 不要只包 include，不包前面的宏；宏和 include 是一个语义单元。
+
+# 如果参数不能放在一行上，则总是在左括号后换行。右括号将放在新行上
+AlignAfterOpenBracket:                      BlockIndent
+
+# 结构数组使用初始化时，将字段对齐为列
+AlignArrayOfStructures:                     Right
+
+# # 对齐连续赋值
+# AlignConsecutiveAssignments:
+#   Enabled: false
+#   AcrossEmptyLines: true
+#   AcrossComments: false
+
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
+# AlignOperands: AlignAfterOperator
+
+# 对齐连续位域
+AlignConsecutiveBitFields:
+  Enabled:          true
+  AcrossEmptyLines: true
+  AcrossComments:  false
+
+# 对齐连续宏定义
+AlignConsecutiveMacros:
+  Enabled:          true
+  AcrossEmptyLines: true
+  AcrossComments:  false
+
+# 对齐反斜杠
+AlignEscapedNewlines:                       Right
+
+AlignOperands:                              AlignAfterOperator
+AllowAllArgumentsOnNextLine:                false
+AllowAllConstructorInitializersOnNextLine:  false
+AllowAllParametersOfDeclarationOnNextLine:  false
+AllowShortBlocksOnASingleLine:              Always
+AllowShortCaseLabelsOnASingleLine:          false
+AllowShortFunctionsOnASingleLine:           InlineOnly
+AllowShortLambdasOnASingleLine:             Inline
+AlwaysBreakAfterReturnType:                 None
+AlwaysBreakTemplateDeclarations:            Yes
+
+# 只修正多行注释缩进，不重排 Doxygen 等注释内部结构
+ReflowComments:                            IndentOnly
+
+BreakInheritanceList:         BeforeComma
+BreakBeforeBinaryOperators:   None
+BreakBeforeTernaryOperators:  true
+BreakConstructorInitializers: BeforeComma
+
+# Namespace
+CompactNamespaces:    false
+NamespaceIndentation: All
+
+# ObjC
+ObjCSpaceAfterProperty:       false
+ObjCSpaceBeforeProtocolList:  true
+
+# 修正名称空间注释
+FixNamespaceComments:                      true
+
+# 构造函数初始值设定项样式
+PackConstructorInitializers:               NextLine
+
+# 限定符右对齐
+QualifierAlignment:                        Right
+
+# 限定符顺序
+# QualifierOrder: ['inline', 'static', 'type', 'const', 'volatile' ]
+
+# 指定使用空行分隔定义块，包括类、结构、枚举和函数。
+SeparateDefinitionBlocks:  Always
+
+# 除非输入有更多以 \r\n 结尾的行，否则请使用 \n
+# LineEnding : DeriveLF
+LineEnding:                LF

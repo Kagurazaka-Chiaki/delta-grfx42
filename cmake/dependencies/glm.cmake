@@ -1,0 +1,13 @@
+include_guard(GLOBAL)
+
+if(DELTA_GRFX_USE_THIRD_PARTY_SUBMODULES)
+    delta_grfx_require_submodule(glm "glm/CMakeLists.txt")
+    set(GLM_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${DELTA_GRFX_THIRD_PARTY_DIR}/glm" "${CMAKE_BINARY_DIR}/third_party/glm" EXCLUDE_FROM_ALL)
+    set(DELTA_GRFX_GLM_TARGET glm::glm)
+    message(STATUS "Dependency glm: submodule -> ${DELTA_GRFX_THIRD_PARTY_DIR}/glm")
+else()
+    find_package(glm CONFIG REQUIRED)
+    set(DELTA_GRFX_GLM_TARGET glm::glm)
+    message(STATUS "Dependency glm: package -> ${glm_DIR}")
+endif()

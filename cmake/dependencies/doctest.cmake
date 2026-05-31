@@ -1,0 +1,13 @@
+include_guard(GLOBAL)
+
+if(DELTA_GRFX_USE_THIRD_PARTY_SUBMODULES)
+    delta_grfx_require_submodule(doctest "doctest/CMakeLists.txt")
+    set(DOCTEST_WITH_TESTS OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${DELTA_GRFX_THIRD_PARTY_DIR}/doctest" "${CMAKE_BINARY_DIR}/third_party/doctest" EXCLUDE_FROM_ALL)
+    set(DELTA_GRFX_DOCTEST_TARGET doctest::doctest)
+    message(STATUS "Dependency doctest: submodule -> ${DELTA_GRFX_THIRD_PARTY_DIR}/doctest")
+else()
+    find_package(doctest CONFIG REQUIRED)
+    set(DELTA_GRFX_DOCTEST_TARGET doctest::doctest)
+    message(STATUS "Dependency doctest: package -> ${doctest_DIR}")
+endif()
