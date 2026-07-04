@@ -30,7 +30,7 @@ namespace delta::grfx::feature {
                 return schema::propertyLensReadOk(Value{model.canonical_uri, model.asset_id.value});
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(
+            [[nodiscard]] static schema::SchemaOperationOutcome write(
                 asset::model::ModelAssetRef &model,
                 Value const                 &value
             ) {
@@ -48,7 +48,7 @@ namespace delta::grfx::feature {
                 return schema::propertyLensReadOk(static_cast<Value>(scene));
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(core::u32 &scene, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(core::u32 &scene, Value const &value) {
                 if (value < 0) {
                     return schema::operationOk(false);
                 }

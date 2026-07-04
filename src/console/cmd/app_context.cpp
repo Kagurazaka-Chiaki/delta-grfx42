@@ -2,8 +2,10 @@
 
 #include "core/logger.hpp"
 #include "engine/sample_scene.hpp"
+#include "render/core/debug_option_codec.hpp"
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "console/cmd/command_support.hpp"
@@ -14,9 +16,7 @@ namespace delta::grfx::console {
     namespace {
 
         [[nodiscard]] render::RenderDebugOptions defaultAppRenderDebugOptions() noexcept {
-            render::RenderDebugOptions options;
-            options.static_mesh_shader = render::StaticMeshShaderVariant::Pbr;
-            return options;
+            return render::RenderDebugOptions{};
         }
 
         [[nodiscard]] bool parsePositiveInt(std::string const &text, int &value) {
@@ -39,6 +39,23 @@ namespace delta::grfx::console {
             return true;
         }
 
+        [[nodiscard]] bool parseNonNegativeU32(std::string const &text, core::u32 &value) {
+            if (text.empty()) {
+                return false;
+            }
+
+            core::u32 result = 0;
+            for (char const ch: text) {
+                if (ch < '0' || ch > '9') {
+                    return false;
+                }
+                result = result * 10U + static_cast<core::u32>(ch - '0');
+            }
+
+            value = result;
+            return true;
+        }
+
         [[nodiscard]] bool parseShaderToolchain(std::string const &text, shader::ShaderToolchain &toolchain) {
             if (text == "glsl") {
                 toolchain = shader::ShaderToolchain::Glsl;
@@ -51,108 +68,48 @@ namespace delta::grfx::console {
             return false;
         }
 
-        [[nodiscard]] bool parseStaticMeshShader(
-            std::string const               &text,
-            render::StaticMeshShaderVariant &shader
+        [[nodiscard]] bool parseDebugTextureViewMode(
+            std::string const            &text,
+            render::DebugTextureViewMode &mode
         ) {
-            if (text == "primitive") {
-                shader = render::StaticMeshShaderVariant::Primitive;
+            if (text == "rgb") {
+                mode = render::DebugTextureViewMode::Rgb;
                 return true;
             }
-            if (text == "flat-lit") {
-                shader = render::StaticMeshShaderVariant::FlatLit;
+            if (text == "linear-to-srgb" || text == "linear_to_srgb") {
+                mode = render::DebugTextureViewMode::LinearToSrgb;
                 return true;
             }
-            if (text == "pbr") {
-                shader = render::StaticMeshShaderVariant::Pbr;
-                return true;
-            }
-            if (text == "debug-normal-color") {
-                shader = render::StaticMeshShaderVariant::DebugNormalColor;
+            if (text == "depth") {
+                mode = render::DebugTextureViewMode::Depth;
                 return true;
             }
             return false;
         }
 
-        [[nodiscard]] bool parsePbrDebugMode(std::string const &text, render::PbrDebugMode &mode) {
-            if (text == "final") {
-                mode = render::PbrDebugMode::Final;
+        [[nodiscard]] bool parseDebugTextureFace(std::string const &text, render::CubemapFace &face) {
+            if (text == "px" || text == "+x" || text == "positive-x" || text == "positive_x") {
+                face = render::CubemapFace::PositiveX;
                 return true;
             }
-            if (text == "direct-specular" || text == "direct_specular") {
-                mode = render::PbrDebugMode::DirectSpecular;
+            if (text == "nx" || text == "-x" || text == "negative-x" || text == "negative_x") {
+                face = render::CubemapFace::NegativeX;
                 return true;
             }
-            if (text == "diffuse-ibl" || text == "diffuse_ibl") {
-                mode = render::PbrDebugMode::DiffuseIbl;
+            if (text == "py" || text == "+y" || text == "positive-y" || text == "positive_y") {
+                face = render::CubemapFace::PositiveY;
                 return true;
             }
-            if (text == "prefiltered-specular" || text == "prefiltered_specular") {
-                mode = render::PbrDebugMode::PrefilteredSpecular;
+            if (text == "ny" || text == "-y" || text == "negative-y" || text == "negative_y") {
+                face = render::CubemapFace::NegativeY;
                 return true;
             }
-            if (text == "specular-brdf" || text == "specular_brdf") {
-                mode = render::PbrDebugMode::SpecularBrdf;
+            if (text == "pz" || text == "+z" || text == "positive-z" || text == "positive_z") {
+                face = render::CubemapFace::PositiveZ;
                 return true;
             }
-            if (text == "specular-ibl" || text == "specular_ibl") {
-                mode = render::PbrDebugMode::SpecularIbl;
-                return true;
-            }
-            if (text == "prefiltered-specular-f0" || text == "prefiltered_specular_f0") {
-                mode = render::PbrDebugMode::PrefilteredSpecularF0;
-                return true;
-            }
-            if (text == "specular-weight" || text == "specular_weight") {
-                mode = render::PbrDebugMode::SpecularWeight;
-                return true;
-            }
-            if (text == "f0") {
-                mode = render::PbrDebugMode::F0;
-                return true;
-            }
-            if (text == "metallic-roughness" || text == "metallic_roughness") {
-                mode = render::PbrDebugMode::MetallicRoughness;
-                return true;
-            }
-            return false;
-        }
-
-        [[nodiscard]] bool parseRaster(std::string const &text, render::StaticMeshRasterMode &mode) {
-            if (text == "solid") {
-                mode = render::StaticMeshRasterMode::Solid;
-                return true;
-            }
-            if (text == "wireframe") {
-                mode = render::StaticMeshRasterMode::Wireframe;
-                return true;
-            }
-            return false;
-        }
-
-        [[nodiscard]] bool parseViewDebug(std::string const &text, render::ViewDebugMode &mode) {
-            if (text == "scene-camera") {
-                mode = render::ViewDebugMode::SceneCamera;
-                return true;
-            }
-            if (text == "fixed-translate") {
-                mode = render::ViewDebugMode::FixedTranslate;
-                return true;
-            }
-            return false;
-        }
-
-        [[nodiscard]] bool parseProjectionDebug(std::string const &text, render::ProjectionDebugMode &mode) {
-            if (text == "scene-camera") {
-                mode = render::ProjectionDebugMode::SceneCamera;
-                return true;
-            }
-            if (text == "orthographic") {
-                mode = render::ProjectionDebugMode::Orthographic;
-                return true;
-            }
-            if (text == "identity") {
-                mode = render::ProjectionDebugMode::Identity;
+            if (text == "nz" || text == "-z" || text == "negative-z" || text == "negative_z") {
+                face = render::CubemapFace::NegativeZ;
                 return true;
             }
             return false;
@@ -210,66 +167,122 @@ namespace delta::grfx::console {
         : debug(defaultAppRenderDebugOptions()) {
     }
 
-    CommandResult parseAppOptions(
+    CommandReport parseAppOptions(
         CommandInvocation const &invocation,
         AppCommandOptions       &options,
         bool                     include_render_shot_paths
     ) {
         if (std::string const *width = optionValue(invocation, "width");
             width != nullptr && !parsePositiveInt(*width, options.width)) {
-            return failureResult(2, "Invalid --width value.", "schema");
+            return failureReport(2, "Invalid --width value.", "schema");
         }
         if (std::string const *height = optionValue(invocation, "height");
             height != nullptr && !parsePositiveInt(*height, options.height)) {
-            return failureResult(2, "Invalid --height value.", "schema");
+            return failureReport(2, "Invalid --height value.", "schema");
         }
         if (std::string const *toolchain = optionValue(invocation, "shader-toolchain");
             toolchain != nullptr && !parseShaderToolchain(*toolchain, options.shader_toolchain)) {
-            return failureResult(2, "Invalid --shader-toolchain value. Expected glsl or slang.", "schema");
+            return failureReport(2, "Invalid --shader-toolchain value. Expected glsl or slang.", "schema");
         }
         if (std::string const *frames = optionValue(invocation, "frames");
             frames != nullptr && !parsePositiveInt(*frames, options.frames)) {
-            return failureResult(2, "Invalid --frames value.", "schema");
+            return failureReport(2, "Invalid --frames value.", "schema");
         }
         if (std::string const *present = optionValue(invocation, "present");
             present != nullptr && !parseBool(*present, options.present)) {
-            return failureResult(2, "Invalid --present value. Expected true or false.", "schema");
+            return failureReport(2, "Invalid --present value. Expected true or false.", "schema");
         }
         if (std::string const *overlays = optionValue(invocation, "overlays");
             overlays != nullptr && !parseOverlays(*overlays, options.overlays)) {
-            return failureResult(2, "Invalid --overlays value. Expected none, axes, grid, axes,grid, or all.", "schema");
+            return failureReport(2, "Invalid --overlays value. Expected none, axes, grid, axes,grid, or all.", "schema");
         }
         if (std::string const *static_mesh_shader = optionValue(invocation, "static-mesh-shader");
-            static_mesh_shader != nullptr && !parseStaticMeshShader(*static_mesh_shader, options.debug.static_mesh_shader)) {
-            return failureResult(
+            static_mesh_shader != nullptr &&
+            !render::parseStaticMeshShaderCliName(*static_mesh_shader, options.debug.static_mesh_shader)) {
+            return failureReport(
                 2,
-                "Invalid --static-mesh-shader value. Expected primitive, flat-lit, pbr, or debug-normal-color.",
+                "Invalid --static-mesh-shader value. Expected primitive, flat-lit, pbr, pbr-reference03, or debug-normal-color.",
                 "schema"
             );
         }
         if (std::string const *pbr_debug = optionValue(invocation, "pbr-debug");
-            pbr_debug != nullptr && !parsePbrDebugMode(*pbr_debug, options.debug.pbr_debug_mode)) {
-            return failureResult(
+            pbr_debug != nullptr && !render::parsePbrDebugCliName(*pbr_debug, options.debug.pbr_debug_mode)) {
+            return failureReport(
                 2,
                 "Invalid --pbr-debug value. Expected final, direct-specular, diffuse-ibl, prefiltered-specular, specular-brdf, specular-ibl, prefiltered-specular-f0, specular-weight, f0, or metallic-roughness.",
                 "schema"
             );
         }
+        if (hasOption(invocation, "pbr-debug") && hasOption(invocation, "ibl-debug")) {
+            return failureReport(2, "--ibl-debug cannot be combined with --pbr-debug.", "schema");
+        }
+        if (std::string const *ibl_debug = optionValue(invocation, "ibl-debug");
+            ibl_debug != nullptr && !render::parseIblDebugCliName(*ibl_debug, options.debug.pbr_debug_mode)) {
+            return failureReport(2, "Invalid --ibl-debug value. Expected diffuse or specular-prefilter.", "schema");
+        }
         if (std::string const *raster = optionValue(invocation, "raster");
-            raster != nullptr && !parseRaster(*raster, options.debug.static_mesh_raster)) {
-            return failureResult(2, "Invalid --raster value. Expected solid or wireframe.", "schema");
+            raster != nullptr && !render::parseStaticMeshRasterCliName(*raster, options.debug.static_mesh_raster)) {
+            return failureReport(2, "Invalid --raster value. Expected solid or wireframe.", "schema");
         }
         if (std::string const *view_debug = optionValue(invocation, "view-debug");
-            view_debug != nullptr && !parseViewDebug(*view_debug, options.debug.view)) {
-            return failureResult(2, "Invalid --view-debug value. Expected scene-camera or fixed-translate.", "schema");
+            view_debug != nullptr && !render::parseViewDebugCliName(*view_debug, options.debug.view)) {
+            return failureReport(2, "Invalid --view-debug value. Expected scene-camera or fixed-translate.", "schema");
         }
         if (std::string const *projection_debug = optionValue(invocation, "projection-debug");
-            projection_debug != nullptr && !parseProjectionDebug(*projection_debug, options.debug.projection)) {
-            return failureResult(
+            projection_debug != nullptr && !render::parseProjectionDebugCliName(*projection_debug, options.debug.projection)) {
+            return failureReport(
                 2,
                 "Invalid --projection-debug value. Expected scene-camera, orthographic, or identity.",
                 "schema"
             );
+        }
+        if (std::string const *ibl_backend = optionValue(invocation, "ibl-backend");
+            ibl_backend != nullptr && !render::parseIblBackendCliName(*ibl_backend, options.debug.ibl_backend)) {
+            return failureReport(2, "Invalid --ibl-backend value. Expected cpu or gpu.", "schema");
+        }
+        if (std::string const *ibl_update = optionValue(invocation, "ibl-update");
+            ibl_update != nullptr && !render::parseIblUpdateCliName(*ibl_update, options.debug.ibl_update)) {
+            return failureReport(2, "Invalid --ibl-update value. Expected auto or force.", "schema");
+        }
+        if (std::string const *debug_texture = optionValue(invocation, "debug-texture"); debug_texture != nullptr) {
+            render::DebugTextureViewRequest request;
+            request.resource_name              = *debug_texture;
+            options.debug_texture_view_request = std::move(request);
+        }
+        if (std::string const *debug_texture_mode = optionValue(invocation, "debug-texture-mode");
+            debug_texture_mode != nullptr) {
+            if (!options.debug_texture_view_request.has_value()) {
+                return failureReport(2, "--debug-texture-mode requires --debug-texture.", "schema");
+            }
+            if (!parseDebugTextureViewMode(*debug_texture_mode, options.debug_texture_view_request->mode)) {
+                return failureReport(
+                    2,
+                    "Invalid --debug-texture-mode value. Expected rgb, linear-to-srgb, or depth.",
+                    "schema"
+                );
+            }
+        }
+        if (std::string const *debug_texture_mip = optionValue(invocation, "debug-texture-mip");
+            debug_texture_mip != nullptr) {
+            if (!options.debug_texture_view_request.has_value()) {
+                return failureReport(2, "--debug-texture-mip requires --debug-texture.", "schema");
+            }
+            if (!parseNonNegativeU32(*debug_texture_mip, options.debug_texture_view_request->mip)) {
+                return failureReport(2, "Invalid --debug-texture-mip value.", "schema");
+            }
+        }
+        if (std::string const *debug_texture_face = optionValue(invocation, "debug-texture-face");
+            debug_texture_face != nullptr) {
+            if (!options.debug_texture_view_request.has_value()) {
+                return failureReport(2, "--debug-texture-face requires --debug-texture.", "schema");
+            }
+            if (!parseDebugTextureFace(*debug_texture_face, options.debug_texture_view_request->face)) {
+                return failureReport(
+                    2,
+                    "Invalid --debug-texture-face value. Expected px, nx, py, ny, pz, or nz.",
+                    "schema"
+                );
+            }
         }
 
         if (include_render_shot_paths) {
@@ -287,13 +300,20 @@ namespace delta::grfx::console {
                     "overlays",
                     "static-mesh-shader",
                     "pbr-debug",
+                    "ibl-debug",
                     "raster",
                     "view-debug",
                     "projection-debug",
+                    "ibl-backend",
+                    "ibl-update",
+                    "debug-texture",
+                    "debug-texture-mode",
+                    "debug-texture-mip",
+                    "debug-texture-face",
                 };
                 for (std::string const &name: capture_exclusive_options) {
                     if (hasOption(invocation, name)) {
-                        return failureResult(2, "--capture cannot be combined with --" + name + ".", "schema");
+                        return failureReport(2, "--capture cannot be combined with --" + name + ".", "schema");
                     }
                 }
 
@@ -301,7 +321,7 @@ namespace delta::grfx::console {
                 core::Result<persist::capture::CaptureAsset> const asset =
                     persist::capture::loadCaptureFile(options.capture_path);
                 if (!core::ok(asset)) {
-                    return failureResult(1, "capture load failed: " + asset.error().message, "io");
+                    return failureReport(1, "capture load failed: " + asset.error().message, "io");
                 }
 
                 options.capture_asset    = *asset;
@@ -331,10 +351,10 @@ namespace delta::grfx::console {
             options.environment_uri = *environment;
         }
         if (!options.asset_uri.empty() && !options.scene_path.empty()) {
-            return failureResult(2, "--asset cannot be combined with --scene.", "schema");
+            return failureReport(2, "--asset cannot be combined with --scene.", "schema");
         }
         if (!options.environment_uri.empty() && !options.scene_path.empty()) {
-            return failureResult(2, "--environment cannot be combined with --scene.", "schema");
+            return failureReport(2, "--environment cannot be combined with --scene.", "schema");
         }
 
         return {};

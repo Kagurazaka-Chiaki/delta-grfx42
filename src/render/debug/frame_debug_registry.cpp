@@ -3,6 +3,22 @@
 #include <utility>
 
 namespace delta::grfx::render {
+    namespace {
+
+        [[nodiscard]] bool matchesDebugTextureRequest(
+            DebugInspectableResourceDesc const &desc,
+            DebugTextureViewRequest const      &request
+        ) {
+            if (request.resource_id != 0) {
+                return desc.id == request.resource_id;
+            }
+            if (!request.resource_name.empty()) {
+                return desc.name == request.resource_name;
+            }
+            return false;
+        }
+
+    } // namespace
 
     void FrameDebugRegistry::beginFrame(FrameId frame_id) {
         snapshot_ = FrameDebugSnapshot{};
@@ -35,7 +51,7 @@ namespace delta::grfx::render {
         DebugTextureViewRequest const &request
     ) const {
         for (DebugInspectableResourceDesc const &desc: snapshot_.resources) {
-            if (desc.id != request.resource_id) {
+            if (!matchesDebugTextureRequest(desc, request)) {
                 continue;
             }
             if (desc.kind != DebugInspectableResourceKind::Texture2D &&
@@ -62,6 +78,8 @@ namespace delta::grfx::render {
                 .desc     = desc,
                 .resource = texture->second,
                 .mode     = request.mode,
+                .mip      = request.mip,
+                .layer    = request.layer,
                 .face     = request.face,
             };
         }

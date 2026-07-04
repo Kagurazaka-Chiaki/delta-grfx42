@@ -3,8 +3,9 @@
 #include "core/result.hpp"
 #include "engine/application.hpp"
 #include "engine/sample_scene.hpp"
-#include "rhi/render_target.hpp"
+#include "render/server/viewport_render_target.hpp"
 
+#include <span>
 #include <string>
 #include <vector>
 
@@ -58,13 +59,13 @@ namespace delta::grfx::console {
             };
         }
 
-        [[nodiscard]] persist::capture::RenderShotResult renderShotResultFrom(
+        [[nodiscard]] persist::capture::RenderShotReport renderShotReportFrom(
             AppCommandOptions const            &options,
-            rhi::RenderTargetReadback const    &readback,
+            render::RenderTargetReadback const &readback,
             render::RenderDebugOptions const   &debug,
             render::RenderOverlayOptions const &overlays
         ) {
-            return persist::capture::RenderShotResult{
+            return persist::capture::RenderShotReport{
                 .frame            = options.frames,
                 .width            = readback.extent.width,
                 .height           = readback.extent.height,
@@ -79,49 +80,64 @@ namespace delta::grfx::console {
             };
         }
 
-        [[nodiscard]] CommandResult runRenderShot(AppCommandOptions const &options) {
-            Application app{buildAppConfig(options, false)};
+        [[nodiscard]] CommandReport runRenderShot(AppCommandOptions const &options) {
+            AppConfig config      = buildAppConfig(options, false);
+            config.window.visible = false;
+            config.window.focused = false;
+            Application app{config};
 
             core::Status status = app.initialize();
             if (!core::ok(status)) {
-                return failureResult(1, "startup failed: " + status.error().message, "runtime");
+                return failureReport(1, "startup failed: " + status.error().message, "runtime");
             }
+            app.render().setDebugTextureViewRequest(options.debug_texture_view_request);
 
             status = populateConfiguredScene(app, options);
             if (!core::ok(status)) {
-                return failureResult(1, status.error().message, "runtime");
+                return failureReport(1, status.error().message, "runtime");
             }
 
             for (int frame = 0; frame < options.frames && app.isRunning(); ++frame) {
                 app.tick();
             }
 
-            core::Result<rhi::RenderTargetReadback> const readback =
+            core::Result<render::RenderTargetReadback> const readback =
                 app.render().readViewportColorRgba8(kRenderShotTarget.data());
             if (!core::ok(readback)) {
-                return failureResult(1, "screenshot failed: " + readback.error().message, "runtime");
+                return failureReport(1, "screenshot failed: " + readback.error().message, "runtime");
             }
 
-            status = persist::capture::writePng(options.output_path, *readback);
+            status = persist::capture::writePng(
+                options.output_path,
+                persist::capture::Rgba8ImageWriteDesc{
+                    .width        = readback->extent.width,
+                    .height       = readback->extent.height,
+                    .encoding     = readback->encoding,
+                    .pixels_rgba8 = std::span<core::u8 const>{
+                                                              readback->pixels_rgba8.data(),
+                                                              readback->pixels_rgba8.size(),
+                                                              },
+            }
+            );
             if (!core::ok(status)) {
-                return failureResult(1, status.error().message, "io");
+                return failureReport(1, status.error().message, "io");
             }
 
-            persist::capture::RenderShotResult const shot_result =
-                renderShotResultFrom(options, *readback, app.render().debugOptions(), app.render().overlayOptions());
+            persist::capture::RenderShotReport const shot_result =
+                renderShotReportFrom(options, *readback, app.render().debugOptions(), app.render().overlayOptions());
 
             if (options.capture_asset.has_value()) {
                 persist::capture::CaptureAsset updated_capture = *options.capture_asset;
                 updated_capture.result                         = shot_result;
                 status                                         = persist::capture::saveCaptureFile(options.capture_path, updated_capture);
                 if (!core::ok(status)) {
-                    return failureResult(1, status.error().message, "io");
+                    return failureReport(1, status.error().message, "io");
                 }
             } else if (!options.capture_output_path.empty()) {
                 core::Result<persist::scene::SceneAsset> scene_asset =
                     persist::scene::captureSceneAsset(app.world());
                 if (!core::ok(scene_asset)) {
-                    return failureResult(1, "capture scene failed: " + scene_asset.error().message, "runtime");
+                    return failureReport(1, "capture scene failed: " + scene_asset.error().message, "runtime");
                 }
                 persist::capture::CaptureAsset capture_asset{
                     .scene       = std::move(*scene_asset),
@@ -130,13 +146,13 @@ namespace delta::grfx::console {
                 };
                 status = persist::capture::saveCaptureFile(options.capture_output_path, capture_asset);
                 if (!core::ok(status)) {
-                    return failureResult(1, status.error().message, "io");
+                    return failureReport(1, status.error().message, "io");
                 }
             }
 
             app.shutdown();
 
-            CommandResult result;
+            CommandReport result;
             result.stdout_lines.push_back("render-shot screenshot: " + options.output_path.string());
             result.artifacts["screenshot"] = options.output_path.string();
             if (options.capture_asset.has_value()) {
@@ -150,9 +166,9 @@ namespace delta::grfx::console {
             return result;
         }
 
-        [[nodiscard]] CommandResult renderShotCommand(CommandInvocation const &invocation) {
+        [[nodiscard]] CommandReport renderShotCommand(CommandInvocation const &invocation) {
             AppCommandOptions options;
-            CommandResult     parse_result = parseAppOptions(invocation, options, true);
+            CommandReport     parse_result = parseAppOptions(invocation, options, true);
             if (!parse_result.succeeded()) {
                 return parse_result;
             }
@@ -176,9 +192,16 @@ namespace delta::grfx::console {
             "overlays",
             "static-mesh-shader",
             "pbr-debug",
+            "ibl-debug",
             "raster",
             "view-debug",
             "projection-debug",
+            "ibl-backend",
+            "ibl-update",
+            "debug-texture",
+            "debug-texture-mode",
+            "debug-texture-mip",
+            "debug-texture-face",
         };
 
         kernel.registerCommand(

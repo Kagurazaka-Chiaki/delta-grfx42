@@ -64,8 +64,8 @@ namespace delta::grfx::editor::imgui {
         [[nodiscard]] schema::PropertySchema const     &property() const noexcept;
         [[nodiscard]] EditorPropertyPresentation const &presentation() const noexcept;
 
-        [[nodiscard]] schema::SchemaOperationResult read(schema::PropertyValue &out_value) const;
-        [[nodiscard]] PropertyEditPayload           makeEditPayload(schema::PropertyValue value) const;
+        [[nodiscard]] schema::SchemaOperationOutcome read(schema::PropertyValue &out_value) const;
+        [[nodiscard]] PropertyEditPayload            makeEditPayload(schema::PropertyValue value) const;
 
       private:
         schema::SchemaRegistry const      *registry_         = nullptr;

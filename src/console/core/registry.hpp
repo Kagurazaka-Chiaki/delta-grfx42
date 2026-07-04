@@ -13,7 +13,7 @@
 
 namespace delta::grfx::console {
 
-    using CommandExecutor = std::function<CommandResult(CommandInvocation const &)>;
+    using CommandExecutor = std::function<CommandReport(CommandInvocation const &)>;
 
     struct RegisteredCommand {
         CommandSpec     spec;

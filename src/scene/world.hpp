@@ -2,13 +2,12 @@
 #define DELTA_GRFX_SCENE_WORLD_HPP
 
 #include "core/types.hpp"
-#include "math/axis.hpp"
-#include "math/vector.hpp"
 #include "scene/component/identity/component.hpp"
 #include "scene/component/registry.hpp"
 #include "scene/component/storage.hpp"
 #include "scene/entity.hpp"
 #include "scene/entity_preset.hpp"
+#include "scene/world_settings.hpp"
 
 #include <cassert>
 #include <cstddef>
@@ -16,23 +15,18 @@
 #include <utility>
 #include <vector>
 
-#include "coordinate/space.hpp"
-
 namespace delta::grfx::scene {
 
     // World 是场景的结构化语义状态边界，保存实体和组件数据。
     // 它不拥有 GPU 资源、Editor UI、平台窗口或原始输入设备。
     class World {
       public:
-        using Space = coordinate::DefaultWorldSpace;
-
-        static constexpr math::AxisDirection3 kUpAxis = Space::kUpAxis;
-
         World() {
             reset();
         }
 
         void reset() {
+            settings_ = WorldSettings{};
             entity_slots_.clear();
             components_.clear();
             free_entity_indices_.clear();
@@ -40,8 +34,12 @@ namespace delta::grfx::scene {
             next_entity_guid_low_  = 1;
         }
 
-        [[nodiscard]] static constexpr math::Vec3 worldUp() noexcept {
-            return coordinate::axisDirectionVector(kUpAxis);
+        [[nodiscard]] WorldSettings const &settings() const noexcept {
+            return settings_;
+        }
+
+        void setSettings(WorldSettings settings) noexcept {
+            settings_ = settings;
         }
 
         [[nodiscard]] EntityId createEntity(std::string name = {}) {
@@ -186,6 +184,7 @@ namespace delta::grfx::scene {
 
         std::vector<EntitySlot> entity_slots_;
         WorldComponentStorage   components_;
+        WorldSettings           settings_;
         std::vector<core::u32>  free_entity_indices_;
         core::u64               next_entity_guid_high_ = 0;
         core::u64               next_entity_guid_low_  = 1;

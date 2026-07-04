@@ -18,6 +18,7 @@ namespace delta::grfx::render {
             view,
             input_.static_meshes,
             input_.directional_lights,
+            input_.point_lights,
             input_.environment,
             input_.prepared_ibl,
             static_mesh_resources

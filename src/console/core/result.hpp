@@ -7,7 +7,7 @@
 
 namespace delta::grfx::console {
 
-    struct CommandResult {
+    struct CommandReport {
         int                                          exit_code = 0;
         std::vector<std::string>                     stdout_lines;
         std::vector<std::string>                     stderr_lines;

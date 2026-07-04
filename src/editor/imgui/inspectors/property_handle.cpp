@@ -80,7 +80,7 @@ namespace delta::grfx::editor::imgui {
         return *presentation_;
     }
 
-    schema::SchemaOperationResult PropertyHandle::read(schema::PropertyValue &out_value) const {
+    schema::SchemaOperationOutcome PropertyHandle::read(schema::PropertyValue &out_value) const {
         if (!valid()) {
             return schema::operation(core::ok(status_) ? invalidHandleStatus() : status_);
         }

@@ -17,6 +17,7 @@
 #include "rhi/resource_set.hpp"
 #include "rhi/texture.hpp"
 
+#include <algorithm>
 #include <array>
 #include <span>
 #include <string>
@@ -73,6 +74,29 @@ namespace delta::grfx::render {
             }
             DirectionalLightItem const &light = directional_lights.front();
             return {light.color.x, light.color.y, light.color.z, light.intensity};
+        }
+
+        void applyPointLightsUniform(
+            std::span<PointLightItem const> point_lights,
+            EnvironmentUniform             &environment_uniform
+        ) noexcept {
+            core::usize const light_count         = std::min(point_lights.size(), kMaxPbrPointLights);
+            environment_uniform.point_light_count = {static_cast<core::f32>(light_count), 0.0F, 0.0F, 0.0F};
+            for (core::usize index = 0; index < light_count; ++index) {
+                PointLightItem const &light                      = point_lights[index];
+                environment_uniform.point_light_positions[index] = {
+                    light.position.x,
+                    light.position.y,
+                    light.position.z,
+                    light.range,
+                };
+                environment_uniform.point_light_colors_intensities[index] = {
+                    light.color.x,
+                    light.color.y,
+                    light.color.z,
+                    light.intensity,
+                };
+            }
         }
 
         [[nodiscard]] bool primitivePipelineOptionsEqual(
@@ -173,6 +197,7 @@ namespace delta::grfx::render {
         RenderView const                     &view,
         std::span<StaticMeshRenderItem const> render_items,
         std::span<DirectionalLightItem const> directional_lights,
+        std::span<PointLightItem const>       point_lights,
         RenderEnvironment const              &environment,
         PreparedIblEnvironment const         &prepared_ibl,
         StaticMeshDrawResources               resources
@@ -183,7 +208,7 @@ namespace delta::grfx::render {
             !environment_uniform_buffer_.isValid() || !primitive_uniform_buffer_.isValid()) {
             return;
         }
-        bool const uses_pbr = debug_options_.static_mesh_shader == StaticMeshShaderVariant::Pbr;
+        bool const uses_pbr = usesPbrStaticMeshResources(debug_options_.static_mesh_shader);
         if (uses_pbr && (prepared_ibl.diffuse_irradiance_cubemap == nullptr ||
                          prepared_ibl.specular_prefiltered_cubemap == nullptr ||
                          prepared_ibl.specular_brdf_lut == nullptr)) {
@@ -199,6 +224,7 @@ namespace delta::grfx::render {
                                                    ? static_cast<core::f32>(prepared_ibl.specular_mip_count - 1U)
                                                    : 0.0F;
         environment_uniform.pbr_debug.x        = static_cast<core::f32>(debug_options_.pbr_debug_mode);
+        applyPointLightsUniform(point_lights, environment_uniform);
         if (!environment_uniform_buffer_.update(&environment_uniform, sizeof(environment_uniform))) {
             return;
         }

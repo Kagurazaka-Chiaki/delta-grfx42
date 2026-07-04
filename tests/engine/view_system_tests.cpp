@@ -21,10 +21,12 @@ namespace delta::grfx::engine {
             (void) scene::ensureMainCamera(world);
             scene::EntityId const camera_entity = scene::findMainCameraEntity(world);
             camera::Camera        camera        = scene::camera(world, camera_entity);
-            camera.setVerticalFovY(math::radians(75.0F));
-            camera.setAspectRatio(1.0F);
-            camera.setNearPlane(0.2F);
-            camera.setFarPlane(500.0F);
+            camera.setProjection(camera::PerspectiveProjection{
+                .vertical_fov_y = math::radians(75.0F),
+                .aspect_ratio   = 1.0F,
+                .near_plane     = 0.2F,
+                .far_plane      = 500.0F,
+            });
             scene::setCamera(world, camera_entity, camera);
 
             render::ViewportRect const viewport{
@@ -42,10 +44,15 @@ namespace delta::grfx::engine {
                 return;
             }
             CHECK(math::isNearlyEqual(desc.camera_to_world.toMat4(), camera.cameraToWorld().toMat4()));
-            CHECK(projection->vertical_fov_y == camera.verticalFovY());
+            auto const *camera_projection = std::get_if<camera::PerspectiveProjection>(&camera.projection());
+            CHECK(camera_projection != nullptr);
+            if (camera_projection == nullptr) {
+                return;
+            }
+            CHECK(projection->vertical_fov_y == camera_projection->vertical_fov_y);
             CHECK(projection->aspect_ratio == doctest::Approx(16.0F / 9.0F));
-            CHECK(projection->near_plane == camera.nearPlane());
-            CHECK(projection->far_plane == camera.farPlane());
+            CHECK(projection->near_plane == camera_projection->near_plane);
+            CHECK(projection->far_plane == camera_projection->far_plane);
             CHECK(desc.viewport.x == viewport.x);
             CHECK(desc.viewport.y == viewport.y);
             CHECK(desc.viewport.width == viewport.width);
@@ -57,7 +64,9 @@ namespace delta::grfx::engine {
             (void) scene::ensureMainCamera(world);
             scene::EntityId const camera_entity = scene::findMainCameraEntity(world);
             camera::Camera        camera        = scene::camera(world, camera_entity);
-            camera.setAspectRatio(16.0F / 9.0F);
+            camera::Projection    projection    = camera.projection();
+            camera::setAspectRatio(projection, 16.0F / 9.0F);
+            camera.setProjection(projection);
             scene::setCamera(world, camera_entity, camera);
 
             render::ViewBuildDesc const square_desc = ViewSystem{}.buildMainView(

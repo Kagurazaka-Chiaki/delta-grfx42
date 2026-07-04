@@ -25,7 +25,7 @@ namespace delta::grfx::console {
         rhi::TextureFormat                             gpu_format_hint = rhi::TextureFormat::Unknown;
     };
 
-    struct TextureLoadInspectResult {
+    struct TextureLoadInspectReport {
         std::string        usage;
         std::string        uri;
         rhi::TextureFormat gpu_format_hint = rhi::TextureFormat::Unknown;
@@ -42,7 +42,7 @@ namespace delta::grfx::console {
         std::vector<MaterialTextureInspectRef> &refs
     );
 
-    [[nodiscard]] std::vector<TextureLoadInspectResult> inspectTextureLoads(
+    [[nodiscard]] std::vector<TextureLoadInspectReport> inspectTextureLoads(
         asset::AssetServer const                     &asset_server,
         std::vector<MaterialTextureInspectRef> const &refs
     );
@@ -53,7 +53,7 @@ namespace delta::grfx::console {
         std::filesystem::path const                        &resolved_path,
         asset::model::ModelFactGraph const                 &facts,
         std::vector<asset::model::StaticMeshProduct> const &static_mesh_products,
-        std::vector<TextureLoadInspectResult> const        &texture_loads
+        std::vector<TextureLoadInspectReport> const        &texture_loads
     );
 
     [[nodiscard]] io::json::Value assetInspectJson(
@@ -61,7 +61,7 @@ namespace delta::grfx::console {
         std::filesystem::path const                        &resolved_path,
         asset::model::ModelFactGraph const                 &facts,
         std::vector<asset::model::StaticMeshProduct> const &static_mesh_products,
-        std::vector<TextureLoadInspectResult> const        &texture_loads
+        std::vector<TextureLoadInspectReport> const        &texture_loads
     );
 
 } // namespace delta::grfx::console

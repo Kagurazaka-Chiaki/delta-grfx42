@@ -9,6 +9,7 @@ layout(location = 2) uniform int u_mode;
 layout(location = 3) uniform samplerCube u_texture_cube;
 layout(location = 4) uniform int u_source_kind;
 layout(location = 5) uniform int u_cube_face;
+layout(location = 6) uniform int u_mip;
 
 vec3 cubeFaceDirection(int face, vec2 uv) {
     float s = uv.x * 2.0 - 1.0;
@@ -34,8 +35,8 @@ vec3 cubeFaceDirection(int face, vec2 uv) {
 
 void main() {
     vec4 sample_color = u_source_kind == 1
-        ? texture(u_texture_cube, cubeFaceDirection(u_cube_face, tex_coord))
-        : texture(u_texture_2d, tex_coord);
+        ? textureLod(u_texture_cube, cubeFaceDirection(u_cube_face, tex_coord), float(u_mip))
+        : textureLod(u_texture_2d, tex_coord, float(u_mip));
     if (u_mode == 2) {
         out_color = vec4(vec3(sample_color.r), 1.0);
         return;

@@ -2,16 +2,23 @@
 #define DELTA_GRFX_PERSIST_CAPTURE_IMAGE_WRITER_HPP
 
 #include "core/result.hpp"
-#include "rhi/render_target.hpp"
+#include "core/types.hpp"
 
 #include <filesystem>
+#include <span>
+
+#include "color/encoding.hpp"
 
 namespace delta::grfx::persist::capture {
 
-    [[nodiscard]] core::Status writePng(
-        std::filesystem::path const     &path,
-        rhi::RenderTargetReadback const &readback
-    );
+    struct Rgba8ImageWriteDesc {
+        core::i32                 width    = 0;
+        core::i32                 height   = 0;
+        color::ColorEncoding      encoding = color::kSrgbEncoding;
+        std::span<core::u8 const> pixels_rgba8;
+    };
+
+    [[nodiscard]] core::Status writePng(std::filesystem::path const &path, Rgba8ImageWriteDesc const &image);
 
 } // namespace delta::grfx::persist::capture
 

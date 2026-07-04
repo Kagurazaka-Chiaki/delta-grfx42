@@ -87,6 +87,8 @@ namespace delta::grfx {
             config.runtime_viewport.height  = 180;
 
             CHECK(config.app_name == "Runtime API Test");
+            CHECK(config.window.visible);
+            CHECK(config.window.focused);
             CHECK(config.render.backend == RenderBackend::OpenGL);
             CHECK(config.threading == ThreadingMode::SingleThread);
             CHECK_FALSE(config.enable_editor);

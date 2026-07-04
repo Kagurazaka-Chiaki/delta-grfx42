@@ -60,14 +60,6 @@ namespace delta::grfx::camera {
             projection_ = projection;
         }
 
-        [[nodiscard]] PerspectiveProjection const *perspectiveProjection() const noexcept {
-            return std::get_if<PerspectiveProjection>(&projection_);
-        }
-
-        [[nodiscard]] OrthographicProjection const *orthographicProjection() const noexcept {
-            return std::get_if<OrthographicProjection>(&projection_);
-        }
-
         [[nodiscard]] geometry::Frustum frustum() const noexcept {
             return std::visit(
                 [this](auto const &projection) noexcept -> geometry::Frustum {
@@ -75,43 +67,6 @@ namespace delta::grfx::camera {
                 },
                 projection_
             );
-        }
-
-        [[nodiscard]] math::Scalar verticalFovY() const noexcept {
-            if (auto const *perspective = perspectiveProjection()) {
-                return perspective->vertical_fov_y;
-            }
-            return PerspectiveProjection{}.vertical_fov_y;
-        }
-
-        void setVerticalFovY(math::Scalar vertical_fov_y) noexcept {
-            auto projection           = perspectiveProjectionValue();
-            projection.vertical_fov_y = vertical_fov_y;
-            projection_               = projection;
-        }
-
-        [[nodiscard]] math::Scalar aspectRatio() const noexcept {
-            return camera::aspectRatio(projection_);
-        }
-
-        void setAspectRatio(math::Scalar aspect_ratio) noexcept {
-            camera::setAspectRatio(projection_, aspect_ratio);
-        }
-
-        [[nodiscard]] math::Scalar nearPlane() const noexcept {
-            return camera::nearPlane(projection_);
-        }
-
-        void setNearPlane(math::Scalar near_plane) noexcept {
-            camera::setNearPlane(projection_, near_plane);
-        }
-
-        [[nodiscard]] math::Scalar farPlane() const noexcept {
-            return camera::farPlane(projection_);
-        }
-
-        void setFarPlane(math::Scalar far_plane) noexcept {
-            camera::setFarPlane(projection_, far_plane);
         }
 
       private:
@@ -133,19 +88,6 @@ namespace delta::grfx::camera {
                 projection.near_plane,
                 projection.far_plane,
             });
-        }
-
-        [[nodiscard]] PerspectiveProjection perspectiveProjectionValue() const noexcept {
-            if (auto const *perspective = perspectiveProjection()) {
-                return *perspective;
-            }
-
-            return {
-                .vertical_fov_y = PerspectiveProjection{}.vertical_fov_y,
-                .aspect_ratio   = aspectRatio(),
-                .near_plane     = nearPlane(),
-                .far_plane      = farPlane(),
-            };
         }
 
         CameraView view_{};

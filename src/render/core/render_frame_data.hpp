@@ -14,13 +14,6 @@
 
 namespace delta::grfx::render {
 
-    struct PointLightItem {
-        math::Vec3 position  = {};
-        math::Vec3 color     = {1.0F, 1.0F, 1.0F};
-        core::f32  intensity = 1.0F;
-        core::f32  range     = 10.0F;
-    };
-
     // RenderFrameData 保存从 scene 抽取出的每帧渲染输入，不拥有 GPU 资源。
     struct RenderFrameData {
         std::vector<StaticMeshRenderItem> static_meshes;

@@ -99,17 +99,17 @@ namespace delta::grfx::console {
         });
     }
 
-    std::vector<TextureLoadInspectResult> inspectTextureLoads(
+    std::vector<TextureLoadInspectReport> inspectTextureLoads(
         asset::AssetServer const                     &asset_server,
         std::vector<MaterialTextureInspectRef> const &refs
     ) {
         asset::texture::TextureAssetLoader    loader{asset_server};
-        std::vector<TextureLoadInspectResult> results;
+        std::vector<TextureLoadInspectReport> results;
         for (MaterialTextureInspectRef const &ref: refs) {
             if (!ref.texture.has_value()) {
                 continue;
             }
-            TextureLoadInspectResult result{
+            TextureLoadInspectReport result{
                 .usage           = ref.usage,
                 .uri             = ref.texture->canonical_uri,
                 .gpu_format_hint = ref.gpu_format_hint,
@@ -136,7 +136,7 @@ namespace delta::grfx::console {
         std::filesystem::path const                        &resolved_path,
         asset::model::ModelFactGraph const                 &facts,
         std::vector<asset::model::StaticMeshProduct> const &static_mesh_products,
-        std::vector<TextureLoadInspectResult> const        &texture_loads
+        std::vector<TextureLoadInspectReport> const        &texture_loads
     ) {
         lines.push_back("asset: " + asset_uri);
         lines.push_back("resolved: " + resolved_path.string());
@@ -217,7 +217,7 @@ namespace delta::grfx::console {
             }
         }
 
-        for (TextureLoadInspectResult const &load: texture_loads) {
+        for (TextureLoadInspectReport const &load: texture_loads) {
             std::string line =
                 "texture_load[" + load.usage + "] uri=" + load.uri + " ok=" + (load.ok ? "true" : "false");
             if (load.ok) {
@@ -238,7 +238,7 @@ namespace delta::grfx::console {
         std::filesystem::path const                        &resolved_path,
         asset::model::ModelFactGraph const                 &facts,
         std::vector<asset::model::StaticMeshProduct> const &static_mesh_products,
-        std::vector<TextureLoadInspectResult> const        &texture_loads
+        std::vector<TextureLoadInspectReport> const        &texture_loads
     ) {
         io::json::Value root  = io::json::Value::object();
         root["asset"]         = asset_uri;
@@ -346,7 +346,7 @@ namespace delta::grfx::console {
         }
 
         root["texture_loads"] = io::json::Value::array();
-        for (TextureLoadInspectResult const &load: texture_loads) {
+        for (TextureLoadInspectReport const &load: texture_loads) {
             root["texture_loads"].push_back(
                 {
                     {          "usage",                                   load.usage},

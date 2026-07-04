@@ -54,7 +54,12 @@ namespace delta::grfx::command {
             scene::EntityId const entity = world.createEntity("NotCamera");
             camera::Camera        before_camera{};
             camera::Camera        after_camera = before_camera;
-            after_camera.setFarPlane(250.0F);
+            after_camera.setProjection(camera::PerspectiveProjection{
+                .vertical_fov_y = camera::PerspectiveProjection{}.vertical_fov_y,
+                .aspect_ratio   = camera::PerspectiveProjection{}.aspect_ratio,
+                .near_plane     = camera::PerspectiveProjection{}.near_plane,
+                .far_plane      = 250.0F,
+            });
 
             CommandHistory history;
             CHECK(
@@ -84,12 +89,18 @@ namespace delta::grfx::command {
             CommandHistory           history;
             CommandChangeFlags const execute_flags =
                 history.execute(
-                    std::make_unique<ResetCameraCommand>(sceneRegistry(), camera_entity, before_camera, selection),
+                    std::make_unique<ResetCameraCommand>(
+                        sceneRegistry(),
+                        camera_entity,
+                        before_camera,
+                        selection,
+                        world.settings().world_up
+                    ),
                     context
                 );
 
             camera::Camera expected_camera = before_camera;
-            expected_camera.setCameraToWorld(scene::defaultCameraToWorld());
+            expected_camera.setCameraToWorld(scene::defaultCameraToWorld(world));
 
             CHECK(hasFlag(execute_flags, CommandChangeFlags::Camera));
             CHECK(hasFlag(execute_flags, CommandChangeFlags::Selection));
@@ -123,7 +134,13 @@ namespace delta::grfx::command {
             CommandHistory history;
             CHECK(
                 history.execute(
-                    std::make_unique<ResetCameraCommand>(sceneRegistry(), scene::EntityId{}, before_camera, selection),
+                    std::make_unique<ResetCameraCommand>(
+                        sceneRegistry(),
+                        scene::EntityId{},
+                        before_camera,
+                        selection,
+                        world.settings().world_up
+                    ),
                     context
                 ) ==
                 CommandChangeFlags::None

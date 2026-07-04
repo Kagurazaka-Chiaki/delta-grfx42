@@ -1,6 +1,7 @@
 #include "persist/scene/scene_codec.hpp"
 
 #include "core/result.hpp"
+#include "scene/world_settings.hpp"
 
 #include <string>
 #include <string_view>
@@ -8,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "coordinate/space.hpp"
 #include "io/json.hpp"
 #include "persist/scene/detail/entity_guid_json.hpp"
 
@@ -74,6 +76,29 @@ namespace delta::grfx::persist::scene {
             return {};
         }
 
+        [[nodiscard]] core::Result<grfx::scene::WorldSettings> parseSettings(Json const &asset) {
+            Json const *settings_json = findField(asset, "settings");
+            if (settings_json == nullptr || settings_json->is_null()) {
+                return grfx::scene::WorldSettings{};
+            }
+            if (!settings_json->is_object()) {
+                return core::fail(core::ErrorCode::ParseError, "scene.settings must be an object.");
+            }
+
+            std::string        world_name = coordinate::worldSpaceName(coordinate::WorldSpaceId::DefaultWorld);
+            core::Status const status =
+                json_io::JsonObjectView{*settings_json, "scene.settings"}.optionalString("world", world_name);
+            if (!core::ok(status)) {
+                return core::fail(status.error());
+            }
+
+            std::optional<coordinate::WorldSpaceId> const world = coordinate::parseWorldSpaceId(world_name);
+            if (!world.has_value()) {
+                return core::fail(core::ErrorCode::UnsupportedFormat, "scene.settings.world is unsupported: " + world_name);
+            }
+            return grfx::scene::worldSettingsForSpace(*world);
+        }
+
         [[nodiscard]] core::Result<std::vector<SceneEntityAsset>> parseEntities(Json const &asset) {
             Json const *entities_json = findField(asset, "entities");
             if (entities_json == nullptr || !entities_json->is_array()) {
@@ -133,6 +158,12 @@ namespace delta::grfx::persist::scene {
             return entities;
         }
 
+        [[nodiscard]] Json settingsJson(grfx::scene::WorldSettings const &settings) {
+            Json result     = Json::object();
+            result["world"] = coordinate::worldSpaceName(settings.world);
+            return result;
+        }
+
         [[nodiscard]] core::Result<Json> entityAssetJson(SceneEntityAsset const &entity) {
             if (!entity.guid.isValid()) {
                 return core::fail(core::ErrorCode::InvalidArgument, "Scene entity guid is invalid.");
@@ -186,18 +217,24 @@ namespace delta::grfx::persist::scene {
             return core::fail(status.error());
         }
 
+        core::Result<grfx::scene::WorldSettings> const settings = parseSettings(value);
+        if (!core::ok(settings)) {
+            return core::fail(settings.error());
+        }
+
         core::Result<std::vector<SceneEntityAsset>> const entities = parseEntities(value);
         if (!core::ok(entities)) {
             return core::fail(entities.error());
         }
 
-        return SceneAsset{.entities = *entities};
+        return SceneAsset{.settings = *settings, .entities = *entities};
     }
 
     core::Result<io::json::Value> sceneAssetToJson(SceneAsset const &asset) {
         json_io::JsonWriter writer = json_io::JsonWriter::object();
         writer.setString("format", kSceneFormat);
         writer.setInt("version", kSceneVersion);
+        writer.set("settings", settingsJson(asset.settings));
 
         core::Result<Json> const entities = entityAssetsJson(asset.entities);
         if (!core::ok(entities)) {

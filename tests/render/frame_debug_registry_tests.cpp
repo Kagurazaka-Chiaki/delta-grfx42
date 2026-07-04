@@ -3,9 +3,23 @@
 #include <doctest/doctest.h>
 
 #include <optional>
+#include <string>
+#include <utility>
 
 namespace delta::grfx::render {
     namespace {
+
+        [[nodiscard]] DebugTextureViewRequest requestById(DebugResourceId id) {
+            DebugTextureViewRequest request;
+            request.resource_id = id;
+            return request;
+        }
+
+        [[nodiscard]] DebugTextureViewRequest requestByName(std::string name) {
+            DebugTextureViewRequest request;
+            request.resource_name = std::move(name);
+            return request;
+        }
 
         TEST_CASE("FrameDebugRegistry publishes metadata snapshot") {
             FrameDebugRegistry registry;
@@ -56,7 +70,7 @@ namespace delta::grfx::render {
             CHECK(snapshot.frame_id == 2);
             CHECK(snapshot.resources.empty());
             CHECK(registry.registerResource({.name = "viewport.main.depth"}) == 1);
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = 2}).has_value());
+            CHECK_FALSE(registry.resolveTextureView(requestById(2)).has_value());
         }
 
         TEST_CASE("FrameDebugRegistry resolves render-side texture refs without exposing handles in snapshot") {
@@ -84,10 +98,9 @@ namespace delta::grfx::render {
             CHECK(snapshot.resources[0].id == id);
             CHECK(snapshot.resources[0].format == rhi::TextureFormat::D24Unorm);
 
-            std::optional<ResolvedDebugTextureView> const resolved = registry.resolveTextureView({
-                .resource_id = id,
-                .mode        = DebugTextureViewMode::Depth,
-            });
+            DebugTextureViewRequest request                        = requestById(id);
+            request.mode                                           = DebugTextureViewMode::Depth;
+            std::optional<ResolvedDebugTextureView> const resolved = registry.resolveTextureView(request);
             CHECK(resolved.has_value());
             if (!resolved.has_value()) {
                 return;
@@ -126,19 +139,23 @@ namespace delta::grfx::render {
             CHECK(snapshot.resources.size() == 1U);
             CHECK(snapshot.resources[0].id == id);
 
-            std::optional<ResolvedDebugTextureView> const resolved = registry.resolveTextureView({
-                .resource_id = id,
-                .mode        = DebugTextureViewMode::Rgb,
-                .face        = CubemapFace::NegativeZ,
-            });
+            DebugTextureViewRequest request                        = requestById(id);
+            request.mode                                           = DebugTextureViewMode::Rgb;
+            request.face                                           = CubemapFace::NegativeZ;
+            std::optional<ResolvedDebugTextureView> const resolved = registry.resolveTextureView(request);
             CHECK(resolved.has_value());
             if (!resolved.has_value()) {
                 return;
             }
             CHECK(resolved->resource.texture_cube.texture_id == 77);
             CHECK(resolved->face == CubemapFace::NegativeZ);
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = id, .layer = 6}).has_value());
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = id, .mip = 1}).has_value());
+            CHECK(registry.resolveTextureView(requestByName("ibl.black_fallback_cubemap")).has_value());
+            DebugTextureViewRequest invalid_layer_request = requestById(id);
+            invalid_layer_request.layer                   = 6;
+            CHECK_FALSE(registry.resolveTextureView(invalid_layer_request).has_value());
+            DebugTextureViewRequest invalid_mip_request = requestById(id);
+            invalid_mip_request.mip                     = 1;
+            CHECK_FALSE(registry.resolveTextureView(invalid_mip_request).has_value());
         }
 
         TEST_CASE("FrameDebugRegistry rejects invalid texture view requests") {
@@ -164,10 +181,14 @@ namespace delta::grfx::render {
                 .mips   = 1,
             });
 
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = 999}).has_value());
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = buffer_id}).has_value());
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = texture_id, .mip = 1}).has_value());
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = texture_id, .layer = 1}).has_value());
+            CHECK_FALSE(registry.resolveTextureView(requestById(999)).has_value());
+            CHECK_FALSE(registry.resolveTextureView(requestById(buffer_id)).has_value());
+            DebugTextureViewRequest invalid_mip_request = requestById(texture_id);
+            invalid_mip_request.mip                     = 1;
+            CHECK_FALSE(registry.resolveTextureView(invalid_mip_request).has_value());
+            DebugTextureViewRequest invalid_layer_request = requestById(texture_id);
+            invalid_layer_request.layer                   = 1;
+            CHECK_FALSE(registry.resolveTextureView(invalid_layer_request).has_value());
         }
 
         TEST_CASE("FrameDebugRegistry rejects mismatched texture refs") {
@@ -187,7 +208,7 @@ namespace delta::grfx::render {
                 }
             );
 
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = cube_id}).has_value());
+            CHECK_FALSE(registry.resolveTextureView(requestById(cube_id)).has_value());
         }
 
         TEST_CASE("FrameDebugRegistry resolves valid mip requests for multi-mip textures") {
@@ -216,8 +237,18 @@ namespace delta::grfx::render {
                 }
             );
 
-            CHECK(registry.resolveTextureView({.resource_id = texture_id, .mip = 3}).has_value());
-            CHECK_FALSE(registry.resolveTextureView({.resource_id = texture_id, .mip = 4}).has_value());
+            DebugTextureViewRequest request                        = requestByName("ibl.specular_prefiltered_cubemap");
+            request.mip                                            = 3;
+            std::optional<ResolvedDebugTextureView> const resolved = registry.resolveTextureView(request);
+            CHECK(resolved.has_value());
+            if (!resolved.has_value()) {
+                return;
+            }
+            CHECK(resolved->desc.id == texture_id);
+            CHECK(resolved->mip == 3);
+            DebugTextureViewRequest invalid_mip_request = requestById(texture_id);
+            invalid_mip_request.mip                     = 4;
+            CHECK_FALSE(registry.resolveTextureView(invalid_mip_request).has_value());
         }
 
     } // namespace

@@ -137,7 +137,8 @@ namespace delta::grfx::render {
                     .texture_cube = {},
                 }
             );
-            DebugTextureViewRequest const request{.resource_id = resource_id};
+            DebugTextureViewRequest request;
+            request.resource_id = resource_id;
 
             submitViewportGraph(
                 graph,
@@ -157,12 +158,13 @@ namespace delta::grfx::render {
         }
 
         TEST_CASE("viewport graph builder skips unresolved debug texture view") {
-            RenderFrameData               frame_data;
-            PreparedRenderFrame           prepared_frame;
-            FrameDebugRegistry            registry;
-            RenderGraph                   graph;
-            RenderOverlayOptions          overlay_options;
-            DebugTextureViewRequest const request{.resource_id = 999};
+            RenderFrameData         frame_data;
+            PreparedRenderFrame     prepared_frame;
+            FrameDebugRegistry      registry;
+            RenderGraph             graph;
+            RenderOverlayOptions    overlay_options;
+            DebugTextureViewRequest request;
+            request.resource_id = 999;
             registry.beginFrame(5);
 
             submitViewportGraph(

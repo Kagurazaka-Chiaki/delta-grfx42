@@ -67,6 +67,12 @@ namespace delta::grfx::render {
             return core::fail(std::move(status.error()));
         }
 
+        status = tone_map_draw_.initialize(asset_server);
+        if (!core::ok(status)) {
+            shutdown();
+            return core::fail(std::move(status.error()));
+        }
+
         status = ibl_cache_.initialize(asset_server);
         if (!core::ok(status)) {
             shutdown();
@@ -86,6 +92,7 @@ namespace delta::grfx::render {
         last_completed_view_family_.clear();
         resources_.clear();
         ibl_cache_.shutdown();
+        tone_map_draw_.shutdown();
         debug_texture_view_draw_.shutdown();
         debug_grid_draw_.shutdown();
         debug_line_draw_.shutdown();
@@ -140,7 +147,7 @@ namespace delta::grfx::render {
                 {
                     .viewport_name = surface->viewport_name,
                     .target_size   = surface->render_target.size(),
-                    .color_texture = surface->render_target.colorTextureView(),
+                    .color_texture = surface->render_target.sceneColorTextureView(),
                     .depth_texture = surface->render_target.depthTextureView(),
                 }
             );
@@ -187,6 +194,7 @@ namespace delta::grfx::render {
                 debug_texture_view_draw_
             );
             surface->render_target.end();
+            surface->render_target.resolveToDisplay(tone_map_draw_);
         }
 
         last_completed_view_family_          = view_family_;
@@ -205,7 +213,7 @@ namespace delta::grfx::render {
         return resources_.createMaterial(desc);
     }
 
-    ViewportRenderResult RenderServer::prepareViewportRenderTarget(ViewportRenderTargetDesc const &desc) {
+    ViewportRenderTargetState RenderServer::prepareViewportRenderTarget(ViewportRenderTargetDesc const &desc) {
         if (!initialized_ || !isValidViewportTargetSize(desc.width, desc.height)) {
             return {};
         }
@@ -263,7 +271,7 @@ namespace delta::grfx::render {
         return true;
     }
 
-    core::Result<rhi::RenderTargetReadback> RenderServer::readViewportColorRgba8(char const *viewport_name) const {
+    core::Result<RenderTargetReadback> RenderServer::readViewportColorRgba8(char const *viewport_name) const {
         ViewportSurface const *surface = findViewportSurface(viewport_name);
         if (surface == nullptr) {
             return core::fail(core::ErrorCode::RuntimeError, "Viewport render target is not available for readback.");
@@ -375,7 +383,8 @@ namespace delta::grfx::render {
 
     PreparedRenderFrame RenderServer::prepareFrame(RenderFrameData const &frame_data) {
         PreparedRenderFrame prepared_frame;
-        prepared_frame.ibl = ibl_cache_.prepare(frame_data, frame_debug_registry_);
+        bool const          prepare_pbr_ibl = usesPbrStaticMeshResources(debug_options_.static_mesh_shader);
+        prepared_frame.ibl                  = ibl_cache_.prepare(frame_data, frame_debug_registry_, debug_options_, prepare_pbr_ibl);
         return prepared_frame;
     }
 

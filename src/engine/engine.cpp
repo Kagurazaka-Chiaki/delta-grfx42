@@ -272,7 +272,7 @@ namespace delta::grfx {
             return;
         }
 
-        render::ViewportRenderResult const target_result = render_.server().prepareViewportRenderTarget({
+        render::ViewportRenderTargetState const target_result = render_.server().prepareViewportRenderTarget({
             .viewport_name = runtime_viewport_.name.c_str(),
             .width         = runtime_viewport_.width,
             .height        = runtime_viewport_.height,

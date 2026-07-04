@@ -42,7 +42,7 @@ namespace delta::grfx::scene {
                 return schema::propertyLensReadOk(value);
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(core::f32 &target, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(core::f32 &target, Value const &value) {
                 bool const changed = target != value;
                 target             = value;
                 return schema::operationOk(changed);
@@ -57,7 +57,7 @@ namespace delta::grfx::scene {
                 return schema::propertyLensReadOk(value);
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(schema::Vec3Value &target, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(schema::Vec3Value &target, Value const &value) {
                 bool const changed = target != value;
                 target             = value;
                 return schema::operationOk(changed);
@@ -72,7 +72,7 @@ namespace delta::grfx::scene {
                 return schema::propertyLensReadOk(value);
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(schema::AssetRefValue &target, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(schema::AssetRefValue &target, Value const &value) {
                 bool const changed = target != value;
                 target             = value;
                 return schema::operationOk(changed);
@@ -116,13 +116,13 @@ namespace delta::grfx::scene {
                 .write_object = schema::ObjectRef{.object = &component},
             };
 
-            schema::PropertyValue         value;
-            schema::SchemaOperationResult read_result = accessor.read(context, value);
+            schema::PropertyValue          value;
+            schema::SchemaOperationOutcome read_result = accessor.read(context, value);
             CHECK(core::ok(read_result.status));
             CHECK(std::get<core::f32>(value) == doctest::Approx(1.0F));
 
-            schema::PropertyValue const   after_value  = core::f32{2.5F};
-            schema::SchemaOperationResult write_result = accessor.write(context, after_value);
+            schema::PropertyValue const    after_value  = core::f32{2.5F};
+            schema::SchemaOperationOutcome write_result = accessor.write(context, after_value);
             CHECK(core::ok(write_result.status));
             CHECK(write_result.changed);
             CHECK(component.value == doctest::Approx(2.5F));
@@ -132,16 +132,16 @@ namespace delta::grfx::scene {
             BindingTestComponent               component{};
             schema::PropertyAccessorDesc const accessor = schema::lensAccessor<BindingTestValueBinding>();
 
-            schema::PropertyValue         value;
-            schema::PropertyAccessContext null_context{};
-            schema::SchemaOperationResult read_result = accessor.read(null_context, value);
+            schema::PropertyValue          value;
+            schema::PropertyAccessContext  null_context{};
+            schema::SchemaOperationOutcome read_result = accessor.read(null_context, value);
             CHECK(read_result.status.error().code == schema::AccessErrorCode::InvalidObject);
 
             schema::PropertyAccessContext context{
                 .read_object  = schema::ConstObjectRef{.object = &component},
                 .write_object = schema::ObjectRef{.object = &component},
             };
-            schema::SchemaOperationResult write_result =
+            schema::SchemaOperationOutcome write_result =
                 accessor.write(context, schema::PropertyValue{std::string{"not a float"}});
             CHECK(write_result.status.error().code == schema::AccessErrorCode::TypeMismatch);
         }
@@ -154,8 +154,8 @@ namespace delta::grfx::scene {
                 .write_object = schema::ObjectRef{.object = &component},
             };
 
-            schema::PropertyValue         value;
-            schema::SchemaOperationResult read_result = accessor.read(context, value);
+            schema::PropertyValue          value;
+            schema::SchemaOperationOutcome read_result = accessor.read(context, value);
             CHECK(core::ok(read_result.status));
             schema::Vec3Value const *read_value = std::get_if<schema::Vec3Value>(&value);
             CHECK(read_value != nullptr);
@@ -166,8 +166,8 @@ namespace delta::grfx::scene {
             CHECK(read_value->y == doctest::Approx(2.0F));
             CHECK(read_value->z == doctest::Approx(3.0F));
 
-            schema::Vec3Value const       after_value{4.0F, 5.0F, 6.0F};
-            schema::SchemaOperationResult write_result =
+            schema::Vec3Value const        after_value{4.0F, 5.0F, 6.0F};
+            schema::SchemaOperationOutcome write_result =
                 accessor.write(context, schema::PropertyValue{after_value});
             CHECK(core::ok(write_result.status));
             CHECK(write_result.changed);
@@ -182,8 +182,8 @@ namespace delta::grfx::scene {
                 .write_object = schema::ObjectRef{.object = &component},
             };
 
-            schema::PropertyValue         value;
-            schema::SchemaOperationResult read_result = accessor.read(context, value);
+            schema::PropertyValue          value;
+            schema::SchemaOperationOutcome read_result = accessor.read(context, value);
             CHECK(core::ok(read_result.status));
             schema::AssetRefValue const *read_value = std::get_if<schema::AssetRefValue>(&value);
             CHECK(read_value != nullptr);
@@ -193,8 +193,8 @@ namespace delta::grfx::scene {
             CHECK(read_value->uri == "asset://old");
             CHECK(read_value->id == 7U);
 
-            schema::AssetRefValue const   after_value{"asset://new", 42U};
-            schema::SchemaOperationResult write_result =
+            schema::AssetRefValue const    after_value{"asset://new", 42U};
+            schema::SchemaOperationOutcome write_result =
                 accessor.write(context, schema::PropertyValue{after_value});
             CHECK(core::ok(write_result.status));
             CHECK(write_result.changed);
@@ -225,7 +225,7 @@ namespace delta::grfx::scene {
                 .read_object  = schema::ConstObjectRef{.object = &component},
                 .write_object = schema::ObjectRef{.object = &component},
             };
-            schema::SchemaOperationResult const write_result =
+            schema::SchemaOperationOutcome const write_result =
                 registry.writeProperty("test.component", "test.readonly", context, schema::PropertyValue{core::f32{4.0F}});
             CHECK(write_result.status.error().code == schema::AccessErrorCode::Readonly);
         }
@@ -254,7 +254,7 @@ namespace delta::grfx::scene {
                 .read_object  = schema::ConstObjectRef{.object = &component},
                 .write_object = schema::ObjectRef{.object = &component},
             };
-            schema::SchemaOperationResult const write_result = registry.writeProperty(
+            schema::SchemaOperationOutcome const write_result = registry.writeProperty(
                 "test.text_component",
                 "test.readonly_text",
                 context,

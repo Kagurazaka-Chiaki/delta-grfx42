@@ -1,6 +1,6 @@
 #include "editor/imgui/inspectors/property_schema_drawer_registry.hpp"
 
-#include "editor/imgui/asset_drag_payload.hpp"
+#include "editor/imgui/drag_drop/asset_drag_payload.hpp"
 #include "editor/imgui/inspectors/property_handle.hpp"
 #include "editor/imgui/widgets/property_grid.hpp"
 #include "math/scalar.hpp"

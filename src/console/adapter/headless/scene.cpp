@@ -12,7 +12,7 @@
 namespace delta::grfx::console {
     namespace {
 
-        [[nodiscard]] CommandResult failureResult(int exit_code, std::string message, std::string category) {
+        [[nodiscard]] CommandReport failureReport(int exit_code, std::string message, std::string category) {
             return {
                 .exit_code      = exit_code,
                 .stdout_lines   = {},
@@ -22,15 +22,15 @@ namespace delta::grfx::console {
             };
         }
 
-        [[nodiscard]] CommandResult commandResultFromHeadless(
-            headless::HeadlessCommandResult result,
+        [[nodiscard]] CommandReport commandReportFromHeadless(
+            headless::HeadlessCommandReport result,
             std::string                     error_category
         ) {
             if (!result.succeeded()) {
-                return failureResult(1, result.status.error().message, std::move(error_category));
+                return failureReport(1, result.status.error().message, std::move(error_category));
             }
 
-            return CommandResult{
+            return CommandReport{
                 .exit_code      = 0,
                 .stdout_lines   = std::move(result.stdout_lines),
                 .stderr_lines   = {},
@@ -49,24 +49,28 @@ namespace delta::grfx::console {
         return session_.saveScene(path);
     }
 
-    CommandResult HeadlessSceneCommandAdapter::sceneTree() const {
-        return commandResultFromHeadless(session_.sceneTree(), "scene");
+    CommandReport HeadlessSceneCommandAdapter::sceneTree() const {
+        return commandReportFromHeadless(session_.sceneTree(), "scene");
     }
 
-    CommandResult HeadlessSceneCommandAdapter::select(std::string_view entity_ref) {
-        return commandResultFromHeadless(session_.select(entity_ref), "scene");
+    CommandReport HeadlessSceneCommandAdapter::select(std::string_view entity_ref) {
+        return commandReportFromHeadless(session_.select(entity_ref), "scene");
     }
 
-    CommandResult HeadlessSceneCommandAdapter::reparent(
+    CommandReport HeadlessSceneCommandAdapter::reparent(
         std::string_view    child_ref,
         std::string_view    parent_ref,
         scene::ReparentMode mode
     ) {
-        return commandResultFromHeadless(session_.reparent(child_ref, parent_ref, mode), "scene");
+        return commandReportFromHeadless(session_.reparent(child_ref, parent_ref, mode), "scene");
     }
 
-    CommandResult HeadlessSceneCommandAdapter::execute(command::text::SceneCommandRequest const &request) {
-        return commandResultFromHeadless(session_.execute(request), "scene");
+    CommandReport HeadlessSceneCommandAdapter::resetCamera(std::string_view entity_ref) {
+        return commandReportFromHeadless(session_.resetCamera(entity_ref), "scene");
+    }
+
+    CommandReport HeadlessSceneCommandAdapter::execute(command::text::SceneCommandRequest const &request) {
+        return commandReportFromHeadless(session_.execute(request), "scene");
     }
 
     bool HeadlessSceneCommandAdapter::dirty() const noexcept {

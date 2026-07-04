@@ -2,6 +2,7 @@
 
 #include "console/cmd/app_run.hpp"
 #include "console/cmd/asset_inspect.hpp"
+#include "console/cmd/camera_reset.hpp"
 #include "console/cmd/render_shot.hpp"
 #include "console/cmd/reparent.hpp"
 #include "console/cmd/scene_tree.hpp"
@@ -14,6 +15,7 @@ namespace delta::grfx::console {
         registerRenderShotCommand(kernel);
         registerSceneTreeCommand(kernel);
         registerReparentCommand(kernel);
+        registerCameraResetCommand(kernel);
         registerAssetInspectCommand(kernel);
     }
 

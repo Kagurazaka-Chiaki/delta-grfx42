@@ -100,6 +100,8 @@ namespace delta::grfx::shader::detail {
                 return "vertex";
             case ShaderStage::Fragment:
                 return "fragment";
+            case ShaderStage::Compute:
+                return "compute";
         }
 
         return "unknown";

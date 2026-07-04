@@ -1,6 +1,5 @@
 #include "camera/camera.hpp"
 #include "command/core/command.hpp"
-#include "command/scene/reparent.hpp"
 #include "editor/editor_command_host.hpp"
 #include "editor/editor_selection.hpp"
 #include "math/vector.hpp"
@@ -72,7 +71,7 @@ namespace delta::grfx::editor {
             camera.setPosition(math::Vec3{3.0F, 4.0F, 5.0F});
             scene::setCamera(world, camera_entity, camera);
             camera::Camera expected_reset_camera = camera;
-            expected_reset_camera.setCameraToWorld(scene::defaultCameraToWorld());
+            expected_reset_camera.setCameraToWorld(scene::defaultCameraToWorld(world));
 
             EditorSelection selection{
                 .entity = camera_entity,
@@ -111,6 +110,30 @@ namespace delta::grfx::editor {
             CHECK_FALSE(command_host.canUndo());
         }
 
+        TEST_CASE("editor command host reset camera pose preserves current selection") {
+            scene::World          world;
+            scene::EntityId const camera_entity = scene::ensureMainCamera(world);
+            camera::Camera        camera        = scene::camera(world, camera_entity);
+            camera.setPosition(math::Vec3{3.0F, 4.0F, 5.0F});
+            scene::setCamera(world, camera_entity, camera);
+            camera::Camera expected_reset_camera = camera;
+            expected_reset_camera.setCameraToWorld(scene::defaultCameraToWorld(world));
+
+            scene::EntityId const selected_entity = world.createEntity("SelectedMesh");
+            EditorSelection       selection{
+                .entity = selected_entity,
+            };
+            EditorCommandHost command_host;
+
+            command::CommandChangeFlags const flags =
+                command_host.resetCameraPose(world, selection, camera_entity);
+
+            CHECK(command::hasFlag(flags, command::CommandChangeFlags::Camera));
+            CHECK_FALSE(command::hasFlag(flags, command::CommandChangeFlags::Selection));
+            CHECK(selection.entity == selected_entity);
+            CHECK(math::isNearlyEqual(scene::camera(world, camera_entity).position(), expected_reset_camera.position()));
+        }
+
         TEST_CASE("editor command host executes reparent commands through history") {
             scene::World          world;
             scene::EntityId const parent = world.createEntity("Parent");
@@ -120,11 +143,8 @@ namespace delta::grfx::editor {
             };
             EditorCommandHost command_host;
 
-            command::CommandChangeFlags const flags = command_host.executeCommand(
-                world,
-                selection,
-                std::make_unique<command::ReparentEntityCommand>(child, parent, scene::ReparentMode::KeepLocal)
-            );
+            command::CommandChangeFlags const flags =
+                command_host.reparentEntity(world, selection, child, parent);
 
             CHECK(command::hasFlag(flags, command::CommandChangeFlags::Hierarchy));
             CHECK(scene::parentOf(world, child) == parent);
@@ -149,11 +169,8 @@ namespace delta::grfx::editor {
             };
             EditorCommandHost command_host;
 
-            command::CommandChangeFlags const flags = command_host.executeCommand(
-                world,
-                selection,
-                std::make_unique<command::ReparentEntityCommand>(entity, entity, scene::ReparentMode::KeepLocal)
-            );
+            command::CommandChangeFlags const flags =
+                command_host.reparentEntity(world, selection, entity, entity);
 
             CHECK(flags == command::CommandChangeFlags::None);
             CHECK_FALSE(command_host.canUndo());
@@ -191,11 +208,8 @@ namespace delta::grfx::editor {
             };
             EditorCommandHost command_host;
 
-            command::CommandChangeFlags const flags = command_host.executeCommand(
-                world,
-                selection,
-                std::make_unique<command::ReparentEntityCommand>(child, new_parent, scene::ReparentMode::KeepWorld)
-            );
+            command::CommandChangeFlags const flags =
+                command_host.reparentEntity(world, selection, child, new_parent);
 
             CHECK(command::hasFlag(flags, command::CommandChangeFlags::Hierarchy));
             CHECK(command::hasFlag(flags, command::CommandChangeFlags::Transform));

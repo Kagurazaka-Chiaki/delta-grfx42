@@ -5,18 +5,18 @@
 #include "core/types.hpp"
 #include "math/matrix.hpp"
 #include "math/vector.hpp"
+#include "rhi/resource_binding.hpp"
 #include "rhi/types.hpp"
-#include "shader/binding_layout.hpp"
 
 namespace delta::grfx::rhi {
 
     struct GraphicsPipelineDesc {
-        char const                           *vertex_source   = nullptr;
-        char const                           *fragment_source = nullptr;
-        PrimitiveTopology                     topology        = PrimitiveTopology::TriangleList;
-        DepthState                            depth_state;
-        RasterState                           raster_state;
-        shader::OpenGLShaderBindingMap const *opengl_binding_map = nullptr;
+        char const                   *vertex_source   = nullptr;
+        char const                   *fragment_source = nullptr;
+        PrimitiveTopology             topology        = PrimitiveTopology::TriangleList;
+        DepthState                    depth_state;
+        RasterState                   raster_state;
+        OpenGLShaderBindingMap const *opengl_binding_map = nullptr;
     };
 
     class ResourceSet;
@@ -45,18 +45,18 @@ namespace delta::grfx::rhi {
         bool isValid() const;
 
       private:
-        core::u32                      program_  = 0;
-        PrimitiveTopology              topology_ = PrimitiveTopology::TriangleList;
-        DepthState                     depth_state_;
-        RasterState                    raster_state_;
-        shader::OpenGLShaderBindingMap binding_map_;
-        bool                           was_depth_test_enabled_   = false;
-        bool                           was_cull_face_enabled_    = false;
-        bool                           previous_depth_mask_      = true;
-        core::i32                      previous_depth_func_      = 0;
-        core::i32                      previous_polygon_mode_[2] = {};
-        core::i32                      previous_cull_face_mode_  = 0;
-        core::i32                      previous_front_face_      = 0;
+        core::u32              program_  = 0;
+        PrimitiveTopology      topology_ = PrimitiveTopology::TriangleList;
+        DepthState             depth_state_;
+        RasterState            raster_state_;
+        OpenGLShaderBindingMap binding_map_;
+        bool                   was_depth_test_enabled_   = false;
+        bool                   was_cull_face_enabled_    = false;
+        bool                   previous_depth_mask_      = true;
+        core::i32              previous_depth_func_      = 0;
+        core::i32              previous_polygon_mode_[2] = {};
+        core::i32              previous_cull_face_mode_  = 0;
+        core::i32              previous_front_face_      = 0;
     };
 
 } // namespace delta::grfx::rhi

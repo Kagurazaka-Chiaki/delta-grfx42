@@ -17,35 +17,35 @@ namespace delta::grfx::schema {
 
     [[nodiscard]] AccessStatus validatePropertyValue(PropertySchema const &property, PropertyValue const &value);
 
-    [[nodiscard]] SchemaOperationResult readReflectedProperty(
+    [[nodiscard]] SchemaOperationOutcome readReflectedProperty(
         core::TypeInfo const        &type_info,
         PropertySchema const        &property,
         PropertyAccessContext const &context,
         PropertyValue               &out_value
     );
 
-    [[nodiscard]] SchemaOperationResult writeReflectedProperty(
+    [[nodiscard]] SchemaOperationOutcome writeReflectedProperty(
         core::TypeInfo const  &type_info,
         PropertySchema const  &property,
         PropertyAccessContext &context,
         PropertyValue const   &value
     );
 
-    [[nodiscard]] SchemaOperationResult readProperty(
+    [[nodiscard]] SchemaOperationOutcome readProperty(
         core::TypeInfo const        &type_info,
         PropertySchema const        &property,
         PropertyAccessContext const &context,
         PropertyValue               &out_value
     );
 
-    [[nodiscard]] SchemaOperationResult writeProperty(
+    [[nodiscard]] SchemaOperationOutcome writeProperty(
         core::TypeInfo const  &type_info,
         PropertySchema const  &property,
         PropertyAccessContext &context,
         PropertyValue const   &value
     );
 
-    [[nodiscard]] SchemaOperationResult resetProperty(
+    [[nodiscard]] SchemaOperationOutcome resetProperty(
         core::TypeInfo const  &type_info,
         PropertySchema const  &property,
         PropertyAccessContext &context

@@ -2,8 +2,11 @@
 
 #include "camera/camera.hpp"
 #include "camera/framing.hpp"
+#include "camera/projection_policy.hpp"
+#include "camera/view.hpp"
 #include "math/scalar.hpp"
 #include "math/vector.hpp"
+#include "math/vector/vec_ops.hpp"
 #include "scene/entity.hpp"
 #include "scene/world.hpp"
 
@@ -17,6 +20,31 @@
 #include "feature/camera/world_camera.hpp"
 
 namespace delta::grfx::editor::viewport {
+    namespace {
+
+        inline constexpr math::Scalar kDefaultOrbitFocusDistance = 10.0F;
+
+        [[nodiscard]] bool isFinite(math::Vec3 value) noexcept {
+            return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
+        }
+
+        [[nodiscard]] math::Vec3 cameraForward(camera::Camera const &camera) noexcept {
+            return camera.cameraToWorld().transformVector(math::Vec3{0.0F, 0.0F, -1.0F});
+        }
+
+        [[nodiscard]] math::Vec3 orbitFocus(camera::Camera const &camera, std::optional<math::Vec3> focus) noexcept {
+            if (focus.has_value() && isFinite(*focus)) {
+                return *focus;
+            }
+
+            math::Vec3 forward = cameraForward(camera);
+            if (!isFinite(forward) || math::isNearlyZero(math::normSquared(forward))) {
+                forward = math::Vec3{0.0F, 0.0F, -1.0F};
+            }
+            return camera.position() + math::normalized(forward) * kDefaultOrbitFocusDistance;
+        }
+
+    } // namespace
 
     CameraController::CameraController(std::string viewport_name)
         : viewport_name_(std::move(viewport_name)) {
@@ -30,8 +58,8 @@ namespace delta::grfx::editor::viewport {
         return cursor_capture_requested_;
     }
 
-    void CameraController::syncFromCamera(scene::World const &world) {
-        syncRigFromCamera(scene::camera(world, scene::findMainCameraEntity(world)));
+    void CameraController::syncFromCamera(scene::World const &world, std::optional<math::Vec3> focus) {
+        syncRigFromCamera(scene::camera(world, scene::findMainCameraEntity(world)), focus);
         resetDragState();
     }
 
@@ -39,13 +67,22 @@ namespace delta::grfx::editor::viewport {
         scene::EntityId const camera_entity = scene::findMainCameraEntity(world);
         camera::Camera        camera        = scene::camera(world, camera_entity);
 
-        orbit_rig_.setTarget(center);
-
         math::Scalar const                finite_radius = std::isfinite(radius) ? radius : math::Scalar{0.05F};
         math::Scalar const                safe_radius   = math::maximum(finite_radius, math::Scalar{0.05F});
-        std::optional<math::Scalar> const distance      = camera::cameraFrameDistance(camera.verticalFovY(), safe_radius);
-        orbit_rig_.setDistance(distance.value_or(safe_radius));
-        orbit_rig_.applyTo(camera, scene::World::worldUp());
+        std::optional<math::Scalar> const vertical_fov_y =
+            camera::ProjectionPolicyView{camera.projection()}.perspectiveVerticalFovY();
+        std::optional<math::Scalar> const distance =
+            vertical_fov_y.has_value() ? camera::cameraFrameDistance(*vertical_fov_y, safe_radius) : std::nullopt;
+
+        math::Vec3 forward = cameraForward(camera);
+        if (!isFinite(forward) || math::isNearlyZero(math::normSquared(forward))) {
+            forward = math::Vec3{0.0F, 0.0F, -1.0F};
+        }
+        math::Vec3 const position = center - math::normalized(forward) * distance.value_or(safe_radius);
+        camera.setCameraToWorld(camera::cameraToWorldFromLookAt(position, center, world.settings().world_up));
+
+        orbit_rig_.setTarget(center);
+        orbit_rig_.syncFromCamera(camera);
         scene::setCamera(world, camera_entity, camera);
 
         resetDragState();
@@ -62,7 +99,9 @@ namespace delta::grfx::editor::viewport {
         camera::Camera        camera        = scene::camera(world, camera_entity);
         int const             render_width  = std::max(1, input.render_width);
         int const             render_height = std::max(1, input.render_height);
-        camera.setAspectRatio(static_cast<float>(render_width) / static_cast<float>(render_height));
+        camera::Projection    projection    = camera.projection();
+        camera::setAspectRatio(projection, static_cast<float>(render_width) / static_cast<float>(render_height));
+        camera.setProjection(projection);
         scene::setCamera(world, camera_entity, camera);
 
         if (rig_mode_ != input.rig_mode) {
@@ -81,7 +120,8 @@ namespace delta::grfx::editor::viewport {
         }
     }
 
-    void CameraController::syncRigFromCamera(camera::Camera const &camera) noexcept {
+    void CameraController::syncRigFromCamera(camera::Camera const &camera, std::optional<math::Vec3> focus) noexcept {
+        orbit_rig_.setTarget(orbitFocus(camera, focus));
         orbit_rig_.syncFromCamera(camera);
         free_look_rig_.syncFromCamera(camera);
     }
@@ -115,16 +155,13 @@ namespace delta::grfx::editor::viewport {
 
         camera::Camera camera = scene::camera(world, camera_entity);
         if (input.hovered && !math::isNearlyZero(input.wheel_y)) {
-            orbit_rig_.zoom(input.wheel_y);
-            camera = scene::camera(world, camera_entity);
-            orbit_rig_.applyTo(camera, scene::World::worldUp());
+            orbit_rig_.zoom(input.wheel_y, camera);
             scene::setCamera(world, camera_entity, camera);
         }
 
-        if (orbit_dragging_) {
-            orbit_rig_.orbit(input.delta_x, input.delta_y);
+        if (orbit_dragging_ && (!math::isNearlyZero(input.delta_x) || !math::isNearlyZero(input.delta_y))) {
             camera = scene::camera(world, camera_entity);
-            orbit_rig_.applyTo(camera, scene::World::worldUp());
+            orbit_rig_.orbit(input.delta_x, input.delta_y, world.settings().world_up, camera);
             scene::setCamera(world, camera_entity, camera);
         }
 
@@ -178,9 +215,10 @@ namespace delta::grfx::editor::viewport {
         if (ignore_next_free_look_delta_) {
             ignore_next_free_look_delta_ = false;
         } else {
-            free_look_rig_.look(input.delta_x, input.delta_y);
+            free_look_rig_.look(input.delta_x, input.delta_y, world.settings().world_up);
         }
-        free_look_rig_.applyTo(camera, scene::World::worldUp());
+        camera::CameraRigContext const rig_context{world.settings().world_up, input.delta_seconds};
+        free_look_rig_.applyTo(camera, rig_context);
         free_look_rig_.move(
             camera,
             camera::FreeLookMoveInput{
@@ -192,8 +230,7 @@ namespace delta::grfx::editor::viewport {
                 .up       = input.move_up,
                 .fast     = input.fast_down,
             },
-            input.delta_seconds,
-            scene::World::worldUp()
+            rig_context
         );
         scene::setCamera(world, camera_entity, camera);
     }

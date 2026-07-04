@@ -29,7 +29,7 @@ namespace delta::grfx::scene::detail {
                 return schema::propertyLensReadOk(Value{value.x, value.y, value.z});
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(math::SO3 &rotation, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(math::SO3 &rotation, Value const &value) {
                 math::SO3 const before = rotation;
                 rotation               = math::SO3::exp(math::Vec3{value.x, value.y, value.z});
                 return schema::operationOk(before != rotation);

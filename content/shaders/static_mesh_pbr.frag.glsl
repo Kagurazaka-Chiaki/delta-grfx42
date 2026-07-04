@@ -21,6 +21,9 @@ layout(row_major, std140, binding = 2) uniform EnvironmentUniformBlock {
     vec4 ground_color_specular_intensity;
     vec4 ibl_specular_lod;
     vec4 pbr_debug;
+    vec4 point_light_positions[4];
+    vec4 point_light_colors_intensities[4];
+    vec4 point_light_count;
 };
 
 // 必须和 C++ 侧 PrimitiveUniformBlock 的 std140 布局保持同步。
@@ -65,6 +68,7 @@ const int PBR_DEBUG_PREFILTERED_SPECULAR_F0 = 6;
 const int PBR_DEBUG_SPECULAR_WEIGHT = 7;
 const int PBR_DEBUG_F0 = 8;
 const int PBR_DEBUG_METALLIC_ROUGHNESS = 9;
+const int MAX_PBR_POINT_LIGHTS = 4;
 
 // 这是第一版静态网格 PBR shader：消费 glTF 的 baseColor / metallic / roughness，
 // 使用 camera_position 和程序化环境光，但暂时不做 IBL、shadow 或 normal map。
@@ -160,7 +164,7 @@ vec3 safeNormalize(vec3 v, vec3 fallback) {
 }
 
 vec3 worldToIblDirection(vec3 direction) {
-    return safeNormalize(vec3(direction.x, direction.z, -direction.y), vec3(0.0, 1.0, 0.0));
+    return safeNormalize(direction, vec3(0.0, 1.0, 0.0));
 }
 
 vec3 surfaceNormal() {
@@ -169,13 +173,53 @@ vec3 surfaceNormal() {
         return normal;
     }
 
-    vec3 tangent = safeNormalize(world_tangent.xyz - normal * dot(normal, world_tangent.xyz), vec3(1.0, 0.0, 0.0));
-    vec3 bitangent = safeNormalize(cross(normal, tangent) * (world_tangent.w < 0.0 ? -1.0 : 1.0), vec3(0.0, 1.0, 0.0));
+    vec3 tangent = vec3(1.0, 0.0, 0.0);
+    vec3 bitangent = vec3(0.0, 1.0, 0.0);
+    if (dot(world_tangent.xyz, world_tangent.xyz) > 1e-8) {
+        tangent = safeNormalize(world_tangent.xyz - normal * dot(normal, world_tangent.xyz), tangent);
+        bitangent = safeNormalize(cross(normal, tangent) * (world_tangent.w < 0.0 ? -1.0 : 1.0), bitangent);
+    } else {
+        vec3 position_dx = dFdx(world_position);
+        vec3 position_dy = dFdy(world_position);
+        vec2 uv_dx = dFdx(tex_coord);
+        vec2 uv_dy = dFdy(tex_coord);
+        tangent = safeNormalize(position_dx * uv_dy.t - position_dy * uv_dx.t, tangent);
+        tangent = safeNormalize(tangent - normal * dot(normal, tangent), vec3(1.0, 0.0, 0.0));
+        bitangent = safeNormalize(-cross(normal, tangent), bitangent);
+    }
+
     vec3 tangent_normal = texture(normal_texture, tex_coord).xyz * 2.0 - 1.0;
     tangent_normal.xy *= material_normal_scale;
     tangent_normal = safeNormalize(tangent_normal, vec3(0.0, 0.0, 1.0));
 
     return safeNormalize(mat3(tangent, bitangent, normal) * tangent_normal, normal);
+}
+
+vec3 directPbrLighting(
+    vec3 normal,
+    vec3 view_dir,
+    vec3 light_dir,
+    vec3 radiance,
+    vec3 albedo,
+    float metallic,
+    float roughness,
+    vec3 f0,
+    out vec3 direct_specular
+) {
+    vec3 half_vector = safeNormalize(view_dir + light_dir, normal);
+
+    vec3 fresnel = fresnelSchlick(max(dot(half_vector, view_dir), 0.0), f0);
+    float normal_distribution = distributionGGX(normal, half_vector, roughness);
+    float geometry = geometrySmith(normal, view_dir, light_dir, roughness);
+
+    float n_dot_l = max(dot(normal, light_dir), 0.0);
+    float n_dot_v = max(dot(normal, view_dir), 0.0);
+    vec3 specular = (normal_distribution * geometry * fresnel) / max(4.0 * n_dot_v * n_dot_l, 0.0001);
+    // diffuse 不使用 H.V 的瞬时 Fresnel，否则 view_dir 接近 -light_dir 时会出现黑色反高光。
+    vec3 diffuse = (vec3(1.0) - f0) * (1.0 - metallic) * albedo / PI;
+
+    direct_specular = specular * radiance * n_dot_l;
+    return (diffuse + specular) * radiance * n_dot_l;
 }
 
 vec3 applyExposure(vec3 color, float exposure) {
@@ -253,27 +297,55 @@ void main() {
     vec3 normal = surfaceNormal();
     vec3 light_dir = normalize(-light_direction.xyz);
     vec3 view_dir = normalize(camera_position.xyz - world_position);
-    vec3 half_vector = safeNormalize(view_dir + light_dir, normal);
 
     // 电介质 F0 约为 0.04；金属的 F0 使用 albedo 作为镜面基色。
     vec3 f0 = mix(vec3(0.04), albedo, metallic);
-    // vec3 f0 = vec3(1.0);
-    vec3 fresnel = fresnelSchlick(max(dot(half_vector, view_dir), 0.0), f0);
-    float normal_distribution = distributionGGX(normal, half_vector, roughness);
-    float geometry = geometrySmith(normal, view_dir, light_dir, roughness);
-
-    float n_dot_l = max(dot(normal, light_dir), 0.0);
     float n_dot_v = max(dot(normal, view_dir), 0.0);
-    vec3 specular = (normal_distribution * geometry * fresnel) / max(4.0 * n_dot_v * n_dot_l, 0.0001);
-    // diffuse 不使用 H.V 的瞬时 Fresnel，否则 view_dir 接近 -light_dir 时会出现黑色反高光。
-    vec3 diffuse = (vec3(1.0) - f0) * (1.0 - metallic) * albedo / PI;
 
     vec3 radiance = light_color_intensity.rgb * light_color_intensity.a;
+    vec3 directional_direct_specular = vec3(0.0);
+    vec3 directional_direct = directPbrLighting(
+        normal,
+        view_dir,
+        light_dir,
+        radiance,
+        albedo,
+        metallic,
+        roughness,
+        f0,
+        directional_direct_specular
+    );
+    vec3 point_direct = vec3(0.0);
+    vec3 point_direct_specular = vec3(0.0);
+    int point_count = min(int(point_light_count.x + 0.5), MAX_PBR_POINT_LIGHTS);
+    for (int light_index = 0; light_index < point_count; ++light_index) {
+        vec3 to_light = point_light_positions[light_index].xyz - world_position;
+        float distance2 = max(dot(to_light, to_light), 0.0001);
+        vec3 point_light_dir = to_light * inversesqrt(distance2);
+        vec3 point_radiance =
+            point_light_colors_intensities[light_index].rgb *
+            point_light_colors_intensities[light_index].a /
+            distance2;
+        vec3 point_specular = vec3(0.0);
+        point_direct += directPbrLighting(
+            normal,
+            view_dir,
+            point_light_dir,
+            point_radiance,
+            albedo,
+            metallic,
+            roughness,
+            f0,
+            point_specular
+        );
+        point_direct_specular += point_specular;
+    }
+
     vec3 ibl_normal = worldToIblDirection(normal);
     vec3 irradiance = texture(diffuse_irradiance_cubemap, ibl_normal).rgb;
     vec3 diffuse_ambient = irradiance * albedo * (1.0 - metallic) * sky_color_diffuse_intensity.a;
     vec3 reflection_dir = reflect(-view_dir, normal);
-    vec3 ibl_reflection_dir = worldToIblDirection(-reflection_dir);
+    vec3 ibl_reflection_dir = worldToIblDirection(reflection_dir);
     float specular_lod = clamp(roughness, 0.0, 1.0) * ibl_specular_lod.x;
     vec3 prefiltered_specular = textureLod(specular_prefiltered_cubemap, ibl_reflection_dir, specular_lod).rgb;
     vec2 specular_brdf = texture(specular_brdf_lut, vec2(n_dot_v, roughness)).rg;
@@ -290,7 +362,7 @@ void main() {
     if (material_has_emissive_texture != 0) {
         emissive *= texture(emissive_texture, tex_coord).rgb;
     }
-    vec3 direct_specular = specular * radiance * n_dot_l;
+    vec3 direct_specular = directional_direct_specular + point_direct_specular;
     int pbr_debug_mode = int(pbr_debug.x + 0.5);
     if (writePbrDebugColor(
             pbr_debug_mode,
@@ -309,7 +381,7 @@ void main() {
         return;
     }
 
-    vec3 color = ambient + (diffuse + specular) * radiance * n_dot_l + emissive;
+    vec3 color = ambient + directional_direct + point_direct + emissive;
 
     // color = applyExposure(color, 1.0/2.2);
     // color = reinhardToneMap(color);

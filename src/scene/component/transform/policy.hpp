@@ -18,7 +18,7 @@ namespace delta::grfx::scene {
     };
 
     // 记录矩阵写回 TransformComponent 时是否发生了有损投影。
-    struct TransformDecomposeResult {
+    struct TransformDecomposeReport {
         TransformComponent transform{};
         math::Scalar       shear_error          = {};
         math::Scalar       reconstruction_error = {};
@@ -26,7 +26,7 @@ namespace delta::grfx::scene {
         bool               had_reflection       = false;
     };
 
-    [[nodiscard]] std::optional<TransformDecomposeResult> tryDecomposeSceneTransform(
+    [[nodiscard]] std::optional<TransformDecomposeReport> tryDecomposeSceneTransform(
         math::Mat4x4              matrix,
         TransformDecomposeOptions options = {}
     ) noexcept;

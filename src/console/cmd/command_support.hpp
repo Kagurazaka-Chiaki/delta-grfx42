@@ -10,7 +10,7 @@
 
 namespace delta::grfx::console {
 
-    [[nodiscard]] CommandResult failureResult(int exit_code, std::string message, std::string category);
+    [[nodiscard]] CommandReport failureReport(int exit_code, std::string message, std::string category);
 
     [[nodiscard]] std::string const *optionValue(
         CommandInvocation const &invocation,

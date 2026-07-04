@@ -1,0 +1,206 @@
+{
+  "format": "delta-grfx.scene",
+  "version": 1,
+  "settings": {
+    "world": "opengl"
+  },
+  "entities": [
+    {
+      "guid": "0:300",
+      "name": "Reference03 Camera",
+      "stable_path": "/Reference03 Camera",
+      "components": {
+        "scene.transform": {
+          "translation": [-1.0, 0.0, 10.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.camera": {
+          "main": true,
+          "projection": {
+            "mode": "perspective",
+            "fov_y": 0.7853981852531433,
+            "aspect_ratio": 1.7777777910232544,
+            "near_plane": 0.10000000149011612,
+            "far_plane": 100.0
+          }
+        }
+      }
+    },
+    {
+      "guid": "0:301",
+      "name": "Reference03 Skybox",
+      "stable_path": "/Reference03 Skybox",
+      "components": {
+        "scene.skybox": {
+          "enabled": true,
+          "environment_map": {
+            "uri": "content://textures/reference03/newport_loft.hdr",
+            "v_origin": "top"
+          },
+          "sky_color": [1.0, 1.0, 1.0],
+          "ground_color": [1.0, 1.0, 1.0],
+          "diffuse_intensity": 1.0,
+          "specular_intensity": 1.0
+        }
+      }
+    },
+    {
+      "guid": "0:310",
+      "name": "Rusted Iron",
+      "stable_path": "/Rusted Iron",
+      "components": {
+        "scene.transform": {
+          "translation": [-5.0, 0.0, 2.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.static_mesh": {
+          "enabled": true,
+          "mesh": "content://models/reference03/sphere.obj",
+          "material": "content://materials/reference03/rusted_iron.material"
+        }
+      }
+    },
+    {
+      "guid": "0:311",
+      "name": "Gold",
+      "stable_path": "/Gold",
+      "components": {
+        "scene.transform": {
+          "translation": [-3.0, 0.0, 2.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.static_mesh": {
+          "enabled": true,
+          "mesh": "content://models/reference03/sphere.obj",
+          "material": "content://materials/reference03/gold.material"
+        }
+      }
+    },
+    {
+      "guid": "0:312",
+      "name": "Grass",
+      "stable_path": "/Grass",
+      "components": {
+        "scene.transform": {
+          "translation": [-1.0, 0.0, 2.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.static_mesh": {
+          "enabled": true,
+          "mesh": "content://models/reference03/sphere.obj",
+          "material": "content://materials/reference03/grass.material"
+        }
+      }
+    },
+    {
+      "guid": "0:313",
+      "name": "Plastic",
+      "stable_path": "/Plastic",
+      "components": {
+        "scene.transform": {
+          "translation": [1.0, 0.0, 2.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.static_mesh": {
+          "enabled": true,
+          "mesh": "content://models/reference03/sphere.obj",
+          "material": "content://materials/reference03/plastic.material"
+        }
+      }
+    },
+    {
+      "guid": "0:314",
+      "name": "Wall",
+      "stable_path": "/Wall",
+      "components": {
+        "scene.transform": {
+          "translation": [3.0, 0.0, 2.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.static_mesh": {
+          "enabled": true,
+          "mesh": "content://models/reference03/sphere.obj",
+          "material": "content://materials/reference03/wall.material"
+        }
+      }
+    },
+    {
+      "guid": "0:320",
+      "name": "Point Light NW",
+      "stable_path": "/Point Light NW",
+      "components": {
+        "scene.transform": {
+          "translation": [-10.0, 10.0, 10.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.point_light": {
+          "enabled": true,
+          "color": [1.0, 1.0, 1.0],
+          "intensity": 300.0,
+          "range": 100.0
+        }
+      }
+    },
+    {
+      "guid": "0:321",
+      "name": "Point Light NE",
+      "stable_path": "/Point Light NE",
+      "components": {
+        "scene.transform": {
+          "translation": [10.0, 10.0, 10.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.point_light": {
+          "enabled": true,
+          "color": [1.0, 1.0, 1.0],
+          "intensity": 300.0,
+          "range": 100.0
+        }
+      }
+    },
+    {
+      "guid": "0:322",
+      "name": "Point Light SW",
+      "stable_path": "/Point Light SW",
+      "components": {
+        "scene.transform": {
+          "translation": [-10.0, -10.0, 10.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.point_light": {
+          "enabled": true,
+          "color": [1.0, 1.0, 1.0],
+          "intensity": 300.0,
+          "range": 100.0
+        }
+      }
+    },
+    {
+      "guid": "0:323",
+      "name": "Point Light SE",
+      "stable_path": "/Point Light SE",
+      "components": {
+        "scene.transform": {
+          "translation": [10.0, -10.0, 10.0],
+          "rotation_vector": [0.0, 0.0, 0.0],
+          "scale": [1.0, 1.0, 1.0]
+        },
+        "scene.point_light": {
+          "enabled": true,
+          "color": [1.0, 1.0, 1.0],
+          "intensity": 300.0,
+          "range": 100.0
+        }
+      }
+    }
+  ]
+}

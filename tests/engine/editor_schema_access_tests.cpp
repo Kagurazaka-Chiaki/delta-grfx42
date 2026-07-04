@@ -1,7 +1,7 @@
 #include "asset/asset_id.hpp"
 #include "camera/projection.hpp"
 #include "core/reflection.hpp"
-#include "editor/imgui/asset_drag_payload.hpp"
+#include "editor/imgui/drag_drop/asset_drag_payload.hpp"
 #include "editor/imgui/inspectors/component_inspector_presentation.hpp"
 #include "editor/imgui/inspectors/property_binding_resolver.hpp"
 #include "editor/imgui/inspectors/property_handle.hpp"
@@ -224,9 +224,9 @@ namespace delta::grfx::editor::imgui {
                 return;
             }
 
-            schema_api::PropertyValue         out_value;
-            schema_api::PropertyAccessContext invalid_read_context{};
-            schema_api::SchemaOperationResult result = schema_api::readProperty(
+            schema_api::PropertyValue          out_value;
+            schema_api::PropertyAccessContext  invalid_read_context{};
+            schema_api::SchemaOperationOutcome result = schema_api::readProperty(
                 identity_schema->contract.type_info,
                 *name,
                 invalid_read_context,

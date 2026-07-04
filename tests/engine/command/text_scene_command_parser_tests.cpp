@@ -91,12 +91,54 @@ namespace delta::grfx::command::text {
             CHECK(reparent->mode == scene::ReparentMode::KeepLocal);
         }
 
+        TEST_CASE("scene command parser parses camera reset") {
+            core::Result<SceneCommandRequest> const no_ref_request = parseSceneCommand(invocation("camera-reset"));
+
+            CHECK(core::ok(no_ref_request));
+            if (!core::ok(no_ref_request)) {
+                return;
+            }
+            CameraResetRequest const *no_ref = std::get_if<CameraResetRequest>(&*no_ref_request);
+            CHECK(no_ref != nullptr);
+            if (no_ref == nullptr) {
+                return;
+            }
+            CHECK_FALSE(no_ref->entity_ref.has_value());
+
+            core::Result<SceneCommandRequest> const explicit_ref_request =
+                parseSceneCommand(invocation("camera-reset", {"0:1"}));
+            CHECK(core::ok(explicit_ref_request));
+            if (!core::ok(explicit_ref_request)) {
+                return;
+            }
+            CameraResetRequest const *explicit_ref = std::get_if<CameraResetRequest>(&*explicit_ref_request);
+            CHECK(explicit_ref != nullptr);
+            if (explicit_ref == nullptr) {
+                return;
+            }
+            CHECK(explicit_ref->entity_ref == "0:1");
+
+            core::Result<SceneCommandRequest> const alias_request =
+                parseSceneCommand(invocation("scene.camera.reset", {"0:1"}));
+            CHECK(core::ok(alias_request));
+            if (!core::ok(alias_request)) {
+                return;
+            }
+            CameraResetRequest const *alias = std::get_if<CameraResetRequest>(&*alias_request);
+            CHECK(alias != nullptr);
+            if (alias == nullptr) {
+                return;
+            }
+            CHECK(alias->entity_ref == "0:1");
+        }
+
         TEST_CASE("scene command parser rejects invalid command shapes") {
             CHECK_FALSE(core::ok(parseSceneCommand(invocation("unknown"))));
             CHECK_FALSE(core::ok(parseSceneCommand(invocation("select"))));
             CHECK_FALSE(core::ok(parseSceneCommand(invocation("select", {"0:1", "0:2"}))));
             CHECK_FALSE(core::ok(parseSceneCommand(invocation("reparent", {"0:2"}))));
             CHECK_FALSE(core::ok(parseSceneCommand(invocation("reparent", {"0:2", "0:1", "0:3"}))));
+            CHECK_FALSE(core::ok(parseSceneCommand(invocation("camera-reset", {"0:1", "0:2"}))));
             CHECK_FALSE(core::ok(parseSceneCommand(invocation("reparent", {
                                                                               "0:2", "0:1"
             },
@@ -112,6 +154,9 @@ namespace delta::grfx::command::text {
                                                               {{"scene", "scene.json"}}))));
             CHECK_FALSE(core::ok(parseSceneCommand(invocation("reparent", {
                                                                               "0:2", "root"
+            },
+                                                              {{"output", "out.json"}}))));
+            CHECK_FALSE(core::ok(parseSceneCommand(invocation("camera-reset", {
             },
                                                               {{"output", "out.json"}}))));
         }

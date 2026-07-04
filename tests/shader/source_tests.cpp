@@ -61,6 +61,7 @@ namespace delta::grfx::shader {
         TEST_CASE("shader source helpers expose readable names") {
             CHECK(shaderStageName(ShaderStage::Vertex) == "vertex");
             CHECK(shaderStageName(ShaderStage::Fragment) == "fragment");
+            CHECK(shaderStageName(ShaderStage::Compute) == "compute");
             CHECK(shaderLanguageName(ShaderLanguage::Glsl) == "glsl");
             CHECK(shaderLanguageName(ShaderLanguage::Slang) == "slang");
             CHECK(shaderToolchainName(ShaderToolchain::Glsl) == "glsl");

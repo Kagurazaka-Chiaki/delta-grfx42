@@ -22,6 +22,7 @@ namespace delta::grfx::shader {
             CHECK(!defaultGlslCompilerExecutablePath().empty());
             CHECK(glslStageOption(ShaderStage::Vertex) == "vertex");
             CHECK(glslStageOption(ShaderStage::Fragment) == "fragment");
+            CHECK(glslStageOption(ShaderStage::Compute) == "compute");
         }
 
         TEST_CASE("GLSL compiler helper derives SPIR-V output path from desc") {
@@ -471,15 +472,16 @@ namespace delta::grfx::shader {
             CHECK(fragment_result->glsl_source.find("uniform sampler2D specular_brdf_lut") != std::string::npos);
             CHECK(fragment_result->glsl_source.find("ibl_specular_lod") != std::string::npos);
             CHECK(fragment_result->glsl_source.find("worldToIblDirection") != std::string::npos);
-            CHECK(fragment_result->glsl_source.find("vec3(direction.x, direction.z, -direction.y)") != std::string::npos);
+            CHECK(fragment_result->glsl_source.find("safeNormalize(direction, vec3(0.0, 1.0, 0.0))") != std::string::npos);
+            CHECK(fragment_result->glsl_source.find("vec3(direction.x, direction.z, -direction.y)") == std::string::npos);
             CHECK(fragment_result->glsl_source.find("vec3(direction.z, direction.y, direction.x)") == std::string::npos);
             CHECK(fragment_result->glsl_source.find("texture(diffuse_irradiance_cubemap, ibl_normal)") != std::string::npos);
             CHECK(fragment_result->glsl_source.find("texture(diffuse_irradiance_cubemap, normal)") == std::string::npos);
             CHECK(fragment_result->glsl_source.find("roughness, 0.0, 1.0") != std::string::npos);
             CHECK(fragment_result->glsl_source.find("reflection_dir") != std::string::npos);
             CHECK(fragment_result->glsl_source.find("reflect(-view_dir, normal)") != std::string::npos);
-            CHECK(fragment_result->glsl_source.find("worldToIblDirection(-reflection_dir)") != std::string::npos);
-            CHECK(fragment_result->glsl_source.find("worldToIblDirection(reflection_dir)") == std::string::npos);
+            CHECK(fragment_result->glsl_source.find("worldToIblDirection(reflection_dir)") != std::string::npos);
+            CHECK(fragment_result->glsl_source.find("worldToIblDirection(-reflection_dir)") == std::string::npos);
             CHECK(fragment_result->glsl_source.find("mat3(view) * reflect") == std::string::npos);
             CHECK(fragment_result->glsl_source.find("textureLod(specular_prefiltered_cubemap, ibl_reflection_dir, specular_lod)") != std::string::npos);
             CHECK(fragment_result->glsl_source.find("texture(specular_brdf_lut") != std::string::npos);
@@ -503,6 +505,123 @@ namespace delta::grfx::shader {
             CHECK(fragment_result->glsl_source.find("mat3(tangent, bitangent, normal)") != std::string::npos);
             CHECK(std::filesystem::exists(vertex_result->output_path));
             CHECK(std::filesystem::exists(fragment_result->output_path));
+
+            std::filesystem::remove_all(root);
+        }
+
+        TEST_CASE("GLSL compiler validates reference03 PBR diagnostic fragment shader with glslc") {
+            std::filesystem::path const root = testRoot() / "static_mesh_pbr_reference03_compile";
+            std::filesystem::remove_all(root);
+
+            std::filesystem::path const fragment_source_path = std::filesystem::path{DELTA_GRFX_CONTENT_DIR} /
+                                                               "shaders" / "static_mesh_pbr_reference03.frag.glsl";
+            GlslCompileResult const     fragment_result      = compileGlsl(
+                {
+                    .source_path        = fragment_source_path,
+                    .stage              = ShaderStage::Fragment,
+                    .output_directory   = root,
+                    .executable_path    = {},
+                    .resource_layout    = &kPrimitivePbrShaderResourceLayout,
+                    .opengl_binding_map = &kPrimitivePbrOpenGLBindingMap,
+                }
+            );
+
+            if (!core::ok(fragment_result) && fragment_result.error().code == core::ErrorCode::IoError) {
+                MESSAGE("Skipping reference03 PBR GLSL compile test because glslc is not runnable in this environment.");
+                std::filesystem::remove_all(root);
+                return;
+            }
+
+            CHECK(core::ok(fragment_result));
+            if (!core::ok(fragment_result)) {
+                MESSAGE(fragment_result.error().message);
+                std::filesystem::remove_all(root);
+                return;
+            }
+
+            CHECK(fragment_result->glsl_source.find("EnvironmentUniformBlock") != std::string::npos);
+            CHECK(fragment_result->glsl_source.find("fresnelSchlickRoughness") != std::string::npos);
+            CHECK(fragment_result->glsl_source.find("position_dx * uv_dy.t - position_dy * uv_dx.t") != std::string::npos);
+            CHECK(fragment_result->glsl_source.find("vec3 kS = fresnel") != std::string::npos);
+            CHECK(fragment_result->glsl_source.find("vec3 kD = (vec3(1.0) - kS) * (1.0 - metallic)") != std::string::npos);
+            CHECK(
+                fragment_result->glsl_source.find(
+                    "textureLod(specular_prefiltered_cubemap, ibl_reflection_dir, specular_lod)"
+                ) != std::string::npos
+            );
+            CHECK(
+                fragment_result->glsl_source.find(
+                    "vec3 specular_weight = fresnel_ambient * specular_brdf.x + specular_brdf.y"
+                ) != std::string::npos
+            );
+            CHECK(fragment_result->glsl_source.find("writePbrDebugColor") != std::string::npos);
+            CHECK(fragment_result->glsl_source.find("reinhardToneMap") == std::string::npos);
+            CHECK(fragment_result->glsl_source.find("linearToSrgb") == std::string::npos);
+            CHECK(std::filesystem::exists(fragment_result->output_path));
+
+            std::filesystem::remove_all(root);
+        }
+
+        TEST_CASE("GLSL compiler validates IBL compute shaders with glslc") {
+            std::filesystem::path const root = testRoot() / "ibl_compute_compile";
+            std::filesystem::remove_all(root);
+
+            std::filesystem::path const diffuse_source_path  = std::filesystem::path{DELTA_GRFX_CONTENT_DIR} /
+                                                               "shaders" / "ibl_diffuse_irradiance.comp.glsl";
+            std::filesystem::path const specular_source_path = std::filesystem::path{DELTA_GRFX_CONTENT_DIR} /
+                                                               "shaders" / "ibl_specular_prefilter.comp.glsl";
+            GlslCompileResult const     diffuse_result       = compileGlsl(
+                {
+                    .source_path        = diffuse_source_path,
+                    .stage              = ShaderStage::Compute,
+                    .output_directory   = root,
+                    .executable_path    = {},
+                    .resource_layout    = nullptr,
+                    .opengl_binding_map = nullptr,
+                }
+            );
+            GlslCompileResult const specular_result = compileGlsl(
+                {
+                    .source_path        = specular_source_path,
+                    .stage              = ShaderStage::Compute,
+                    .output_directory   = root,
+                    .executable_path    = {},
+                    .resource_layout    = nullptr,
+                    .opengl_binding_map = nullptr,
+                }
+            );
+
+            if (!core::ok(diffuse_result) || !core::ok(specular_result)) {
+                bool const compiler_missing =
+                    (!core::ok(diffuse_result) && diffuse_result.error().code == core::ErrorCode::IoError) ||
+                    (!core::ok(specular_result) && specular_result.error().code == core::ErrorCode::IoError);
+                if (compiler_missing) {
+                    MESSAGE("Skipping IBL compute GLSL compile test because glslc is not runnable in this environment.");
+                    std::filesystem::remove_all(root);
+                    return;
+                }
+            }
+
+            CHECK(core::ok(diffuse_result));
+            CHECK(core::ok(specular_result));
+            if (!core::ok(diffuse_result) || !core::ok(specular_result)) {
+                if (!core::ok(diffuse_result)) {
+                    MESSAGE(diffuse_result.error().message);
+                }
+                if (!core::ok(specular_result)) {
+                    MESSAGE(specular_result.error().message);
+                }
+                std::filesystem::remove_all(root);
+                return;
+            }
+
+            CHECK(diffuse_result->glsl_source.find("layout(local_size_x = 8") != std::string::npos);
+            CHECK(diffuse_result->glsl_source.find("imageCube u_diffuse_irradiance_cubemap") != std::string::npos);
+            CHECK(diffuse_result->glsl_source.find("sum / PI") != std::string::npos);
+            CHECK(specular_result->glsl_source.find("imageCube u_specular_prefiltered_cubemap") != std::string::npos);
+            CHECK(specular_result->glsl_source.find("roughness = u_mip_count > 1") != std::string::npos);
+            CHECK(std::filesystem::exists(diffuse_result->output_path));
+            CHECK(std::filesystem::exists(specular_result->output_path));
 
             std::filesystem::remove_all(root);
         }

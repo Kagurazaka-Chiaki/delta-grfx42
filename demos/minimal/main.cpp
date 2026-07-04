@@ -1,3 +1,4 @@
+#include "camera/projection.hpp"
 #include "core/logger.hpp"
 #include "engine/application.hpp"
 #include "render/core/debug_options.hpp"
@@ -47,8 +48,10 @@ int main() {
 
     // 创建主相机。
     grfx::camera::Camera camera{};
-    camera.setCameraToWorld(grfx::scene::defaultCameraToWorld());
-    camera.setAspectRatio(kShowcaseAspectRatio);
+    camera.setCameraToWorld(grfx::scene::defaultCameraToWorld(app.world()));
+    grfx::camera::Projection projection = camera.projection();
+    grfx::camera::setAspectRatio(projection, kShowcaseAspectRatio);
+    camera.setProjection(projection);
     grfx::EntityId const camera_entity = app.world().spawn(
         scene_registry,
         grfx::entityPreset("Camera")

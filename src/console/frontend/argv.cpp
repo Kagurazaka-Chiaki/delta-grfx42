@@ -9,7 +9,7 @@
 
 namespace delta::grfx::console {
 
-    CommandResult runArgv(ConsoleKernel const &kernel, int argc, char **argv) {
+    CommandReport runArgv(ConsoleKernel const &kernel, int argc, char **argv) {
         std::vector<std::string_view> tokens;
         if (argc <= 1) {
             tokens.push_back("editor");

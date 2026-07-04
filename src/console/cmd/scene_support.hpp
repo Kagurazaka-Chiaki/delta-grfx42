@@ -7,7 +7,7 @@
 
 namespace delta::grfx::console {
 
-    [[nodiscard]] CommandResult loadHeadlessSession(
+    [[nodiscard]] CommandReport loadHeadlessSession(
         CommandInvocation const     &invocation,
         HeadlessSceneCommandAdapter &session
     );

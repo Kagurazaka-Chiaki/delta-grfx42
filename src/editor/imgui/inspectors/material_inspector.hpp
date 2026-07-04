@@ -16,7 +16,7 @@ namespace delta::grfx::asset {
 namespace delta::grfx::editor::imgui {
     class PropertyGrid;
 
-    struct MaterialInspectorResult {
+    struct MaterialInspectorReport {
         MaterialOverrideAction action = MaterialOverrideAction::None;
         std::string            material_uri;
         render::MaterialDesc   material_desc;
@@ -27,7 +27,7 @@ namespace delta::grfx::editor::imgui {
     // 也不直接写 scene component 或 material 文件。
     class MaterialInspector {
       public:
-        [[nodiscard]] MaterialInspectorResult draw(
+        [[nodiscard]] MaterialInspectorReport draw(
             asset::material::MaterialAssetRef const &material_ref,
             asset::AssetServer const                &asset_server
         );
@@ -50,7 +50,7 @@ namespace delta::grfx::editor::imgui {
             std::string const        &material_uri,
             DraftState               &state,
             asset::AssetServer const &asset_server,
-            MaterialInspectorResult  &result,
+            MaterialInspectorReport  &result,
             PropertyGrid             &grid
         );
 

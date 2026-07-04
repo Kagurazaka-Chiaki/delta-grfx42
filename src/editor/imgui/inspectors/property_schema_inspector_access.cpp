@@ -43,8 +43,8 @@ namespace delta::grfx::editor::imgui {
                 return false;
             }
 
-            schema::PropertyValue               value;
-            schema::SchemaOperationResult const read_result =
+            schema::PropertyValue                value;
+            schema::SchemaOperationOutcome const read_result =
                 registry.readProperty(component_schema.id, condition_property->id, property_context, value);
             if (!core::ok(read_result.status)) {
                 return false;

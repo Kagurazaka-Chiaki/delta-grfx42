@@ -48,12 +48,13 @@ namespace delta::grfx::render {
 
             EnvironmentUniform const uniform = environmentUniformFrom(environment);
 
-            CHECK(sizeof(EnvironmentUniform) == 4U * 16U);
+            CHECK(sizeof(EnvironmentUniform) == (4U + kMaxPbrPointLights * 2U + 1U) * 16U);
             CHECK(alignof(EnvironmentUniform) >= 16U);
             CHECK(uniform.sky_color_diffuse_intensity == math::Vec4{0.2F, 0.4F, 0.8F, 0.5F});
             CHECK(uniform.ground_color_specular_intensity == math::Vec4{0.1F, 0.08F, 0.06F, 0.25F});
             CHECK(uniform.ibl_specular_lod == math::Vec4{0.0F, 0.0F, 0.0F, 0.0F});
             CHECK(uniform.pbr_debug == math::Vec4{0.0F, 0.0F, 0.0F, 0.0F});
+            CHECK(uniform.point_light_count == math::Vec4{0.0F, 0.0F, 0.0F, 0.0F});
         }
 
     } // namespace

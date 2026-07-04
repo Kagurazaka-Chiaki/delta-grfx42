@@ -82,7 +82,8 @@ namespace delta::grfx::command {
         scene::SceneComponentRegistry const &scene_registry,
         scene::EntityId                      target_entity,
         camera::Camera                       before_camera,
-        SelectionState                       before_selection
+        SelectionState                       before_selection,
+        math::Vec3                           world_up
     )
         : scene_registry_(&scene_registry)
         , target_entity_(target_entity)
@@ -90,7 +91,7 @@ namespace delta::grfx::command {
         , after_camera_(before_camera)
         , before_selection_(before_selection)
         , after_selection_{.entity = target_entity} {
-        after_camera_.setCameraToWorld(scene::defaultCameraToWorld());
+        after_camera_.setCameraToWorld(scene::defaultCameraToWorld(world_up));
     }
 
     std::string_view ResetCameraCommand::name() const noexcept {

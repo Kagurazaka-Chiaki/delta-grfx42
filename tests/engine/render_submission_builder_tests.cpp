@@ -26,13 +26,12 @@ namespace delta::grfx::render {
             debug_options.static_mesh_raster = render::StaticMeshRasterMode::Wireframe;
             render::RenderOverlayOptions overlay_options;
             overlay_options.show_ground_grid = true;
-            render::DebugTextureViewRequest const debug_texture_view_request{
-                .resource_id = 7,
-                .mode        = render::DebugTextureViewMode::Depth,
-                .mip         = 1,
-                .layer       = 2,
-                .face        = render::CubemapFace::PositiveZ,
-            };
+            render::DebugTextureViewRequest debug_texture_view_request;
+            debug_texture_view_request.resource_id = 7;
+            debug_texture_view_request.mode        = render::DebugTextureViewMode::Depth;
+            debug_texture_view_request.mip         = 1;
+            debug_texture_view_request.layer       = 2;
+            debug_texture_view_request.face        = render::CubemapFace::PositiveZ;
 
             RenderSubmissionBuildDesc const desc{
                 .frame_id                   = 9,

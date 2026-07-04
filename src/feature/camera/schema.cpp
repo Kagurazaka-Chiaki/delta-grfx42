@@ -1,6 +1,6 @@
 #include "feature/camera/schema.hpp"
 
-#include "camera/projection_edit.hpp"
+#include "camera/projection_policy.hpp"
 #include "core/reflection.hpp"
 #include "core/types.hpp"
 #include "scene/component/registration.hpp"
@@ -64,14 +64,14 @@ namespace delta::grfx::feature {
             static constexpr bool kWritable = true;
 
             [[nodiscard]] static schema::PropertyLensReadResult<Value> read(::delta::grfx::camera::Projection const &projection) {
-                return schema::propertyLensReadOk(::delta::grfx::camera::projectionMode(projection));
+                return schema::propertyLensReadOk(::delta::grfx::camera::ProjectionPolicyView{projection}.mode());
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(
+            [[nodiscard]] static schema::SchemaOperationOutcome write(
                 ::delta::grfx::camera::Projection &projection,
                 Value const                       &value
             ) {
-                return schema::operationOk(::delta::grfx::camera::setProjectionMode(projection, value));
+                return schema::operationOk(::delta::grfx::camera::ProjectionPolicy{projection}.switchMode(value));
             }
         };
 
@@ -80,7 +80,7 @@ namespace delta::grfx::feature {
             static constexpr bool kWritable = true;
 
             [[nodiscard]] static schema::PropertyLensReadResult<Value> read(::delta::grfx::camera::Projection const &projection) {
-                auto const value = ::delta::grfx::camera::perspectiveFov(projection);
+                auto const value = ::delta::grfx::camera::ProjectionPolicyView{projection}.perspectiveVerticalFovY();
                 if (!value.has_value()) {
                     return schema::propertyLensReadFail<Value>(
                         schema::AccessErrorCode::Unsupported,
@@ -90,17 +90,18 @@ namespace delta::grfx::feature {
                 return schema::propertyLensReadOk(*value);
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(
+            [[nodiscard]] static schema::SchemaOperationOutcome write(
                 ::delta::grfx::camera::Projection &projection,
                 Value const                       &value
             ) {
-                if (!::delta::grfx::camera::perspectiveFov(projection).has_value()) {
+                auto policy = ::delta::grfx::camera::ProjectionPolicy{projection};
+                if (!policy.perspectiveVerticalFovY().has_value()) {
                     return schema::operationFail(
                         schema::AccessErrorCode::Unsupported,
                         "Perspective projection is not active."
                     );
                 }
-                return schema::operationOk(::delta::grfx::camera::setPerspectiveFov(projection, value));
+                return schema::operationOk(policy.setPerspectiveVerticalFovYClamped(value));
             }
         };
 
@@ -109,7 +110,7 @@ namespace delta::grfx::feature {
             static constexpr bool kWritable = true;
 
             [[nodiscard]] static schema::PropertyLensReadResult<Value> read(::delta::grfx::camera::Projection const &projection) {
-                auto const value = ::delta::grfx::camera::orthographicSize(projection);
+                auto const value = ::delta::grfx::camera::ProjectionPolicyView{projection}.orthographicVerticalSize();
                 if (!value.has_value()) {
                     return schema::propertyLensReadFail<Value>(
                         schema::AccessErrorCode::Unsupported,
@@ -119,17 +120,18 @@ namespace delta::grfx::feature {
                 return schema::propertyLensReadOk(*value);
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(
+            [[nodiscard]] static schema::SchemaOperationOutcome write(
                 ::delta::grfx::camera::Projection &projection,
                 Value const                       &value
             ) {
-                if (!::delta::grfx::camera::orthographicSize(projection).has_value()) {
+                auto policy = ::delta::grfx::camera::ProjectionPolicy{projection};
+                if (!policy.orthographicVerticalSize().has_value()) {
                     return schema::operationFail(
                         schema::AccessErrorCode::Unsupported,
                         "Orthographic projection is not active."
                     );
                 }
-                return schema::operationOk(::delta::grfx::camera::setOrthographicSize(projection, value));
+                return schema::operationOk(policy.setOrthographicVerticalSizeClamped(value));
             }
         };
 
@@ -141,11 +143,11 @@ namespace delta::grfx::feature {
                 return schema::propertyLensReadOk(::delta::grfx::camera::nearPlane(projection));
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(
+            [[nodiscard]] static schema::SchemaOperationOutcome write(
                 ::delta::grfx::camera::Projection &projection,
                 Value const                       &value
             ) {
-                return schema::operationOk(::delta::grfx::camera::setNearPlaneClamped(projection, value));
+                return schema::operationOk(::delta::grfx::camera::ProjectionPolicy{projection}.setNearPlaneClamped(value));
             }
         };
 
@@ -157,11 +159,11 @@ namespace delta::grfx::feature {
                 return schema::propertyLensReadOk(::delta::grfx::camera::farPlane(projection));
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(
+            [[nodiscard]] static schema::SchemaOperationOutcome write(
                 ::delta::grfx::camera::Projection &projection,
                 Value const                       &value
             ) {
-                return schema::operationOk(::delta::grfx::camera::setFarPlaneClamped(projection, value));
+                return schema::operationOk(::delta::grfx::camera::ProjectionPolicy{projection}.setFarPlaneClamped(value));
             }
         };
 

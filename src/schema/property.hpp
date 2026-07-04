@@ -8,7 +8,7 @@
 
 namespace delta::grfx::schema {
 
-    struct SchemaOperationResult;
+    struct SchemaOperationOutcome;
 
     struct ObjectRef {
         void *object = nullptr;
@@ -23,9 +23,9 @@ namespace delta::grfx::schema {
         ObjectRef      write_object;
     };
 
-    using PropertyReadFn  = SchemaOperationResult (*)(PropertyAccessContext const &context, PropertyValue &out_value);
-    using PropertyWriteFn = SchemaOperationResult (*)(PropertyAccessContext &context, PropertyValue const &value);
-    using PropertyResetFn = SchemaOperationResult (*)(PropertyAccessContext &context);
+    using PropertyReadFn  = SchemaOperationOutcome (*)(PropertyAccessContext const &context, PropertyValue &out_value);
+    using PropertyWriteFn = SchemaOperationOutcome (*)(PropertyAccessContext &context, PropertyValue const &value);
+    using PropertyResetFn = SchemaOperationOutcome (*)(PropertyAccessContext &context);
 
     enum class PropertyBindingKind {
         ReflectedPath,

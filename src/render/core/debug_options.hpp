@@ -11,6 +11,7 @@ namespace delta::grfx::render {
         Primitive,
         FlatLit,
         Pbr,
+        PbrReference03,
         DebugNormalColor,
     };
 
@@ -43,19 +44,31 @@ namespace delta::grfx::render {
         Identity,
     };
 
+    enum class IblBackend {
+        Cpu,
+        Gpu,
+    };
+
+    enum class IblUpdateMode {
+        Auto,
+        Force,
+    };
+
     enum class DebugOverlayDepthMode {
         AlwaysVisible,
         DepthTested,
     };
 
     struct RenderDebugOptions {
-        StaticMeshShaderVariant                static_mesh_shader = StaticMeshShaderVariant::Pbr;
+        StaticMeshShaderVariant                static_mesh_shader = StaticMeshShaderVariant::FlatLit;
         std::optional<shader::ShaderSourceRef> static_mesh_vertex_shader;
         std::optional<shader::ShaderSourceRef> static_mesh_fragment_shader;
         StaticMeshRasterMode                   static_mesh_raster = StaticMeshRasterMode::Solid;
         PbrDebugMode                           pbr_debug_mode     = PbrDebugMode::Final;
         ViewDebugMode                          view               = ViewDebugMode::SceneCamera;
         ProjectionDebugMode                    projection         = ProjectionDebugMode::SceneCamera;
+        IblBackend                             ibl_backend        = IblBackend::Gpu;
+        IblUpdateMode                          ibl_update         = IblUpdateMode::Auto;
 
         [[nodiscard]] bool operator==(RenderDebugOptions const &) const = default;
     };
@@ -79,11 +92,17 @@ namespace delta::grfx::render {
                 return "Flat Lit";
             case StaticMeshShaderVariant::Pbr:
                 return "PBR";
+            case StaticMeshShaderVariant::PbrReference03:
+                return "PBR Reference03";
             case StaticMeshShaderVariant::DebugNormalColor:
                 return "Debug Normal Color";
         }
 
         return "Unknown";
+    }
+
+    [[nodiscard]] constexpr bool usesPbrStaticMeshResources(StaticMeshShaderVariant variant) noexcept {
+        return variant == StaticMeshShaderVariant::Pbr || variant == StaticMeshShaderVariant::PbrReference03;
     }
 
     [[nodiscard]] constexpr char const *pbrDebugModeName(PbrDebugMode mode) noexcept {
@@ -143,6 +162,28 @@ namespace delta::grfx::render {
                 return "Orthographic";
             case ProjectionDebugMode::Identity:
                 return "Identity";
+        }
+
+        return "Unknown";
+    }
+
+    [[nodiscard]] constexpr char const *iblBackendName(IblBackend backend) noexcept {
+        switch (backend) {
+            case IblBackend::Cpu:
+                return "CPU";
+            case IblBackend::Gpu:
+                return "GPU";
+        }
+
+        return "Unknown";
+    }
+
+    [[nodiscard]] constexpr char const *iblUpdateModeName(IblUpdateMode mode) noexcept {
+        switch (mode) {
+            case IblUpdateMode::Auto:
+                return "Auto";
+            case IblUpdateMode::Force:
+                return "Force";
         }
 
         return "Unknown";

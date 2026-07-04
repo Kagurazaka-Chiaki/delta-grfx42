@@ -112,8 +112,8 @@ namespace delta::grfx::command {
                 return;
             }
 
-            schema::PropertyAccessContext       property_context = access.propertyContext();
-            schema::SchemaOperationResult const write_result     = registry.writeProperty(
+            schema::PropertyAccessContext        property_context = access.propertyContext();
+            schema::SchemaOperationOutcome const write_result     = registry.writeProperty(
                 "scene.directional_light",
                 "scene.directional_light.intensity",
                 property_context,

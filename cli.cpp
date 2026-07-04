@@ -26,7 +26,7 @@ int main(int argc, char **argv) {
     grfx_console::registerClearCommand(kernel);
     grfx_console::registerApplicationCommands(kernel);
 
-    grfx_console::CommandResult const result = grfx_console::runArgv(kernel, argc, argv);
+    grfx_console::CommandReport const result = grfx_console::runArgv(kernel, argc, argv);
     printLines(std::cout, result.stdout_lines);
     printLines(std::cerr, result.stderr_lines);
     return result.exit_code == 0 ? EXIT_SUCCESS : result.exit_code;

@@ -125,6 +125,18 @@ namespace delta::grfx::rhi {
         std::span<TextureCubeMipDesc const> additional_mips;
     };
 
+    struct TextureCubeStorageDesc {
+        core::i32     size      = 0;
+        TextureFormat format    = TextureFormat::R8G8B8A8Srgb;
+        core::u32     mip_count = 1;
+    };
+
+    enum class TextureImageAccess {
+        ReadOnly,
+        WriteOnly,
+        ReadWrite,
+    };
+
     [[nodiscard]] constexpr Extent2D transformedTextureExtent(
         core::i32          width,
         core::i32          height,
@@ -150,6 +162,13 @@ namespace delta::grfx::rhi {
 
     [[nodiscard]] constexpr core::u32 textureCubeDescMipCount(TextureCubeDesc const &desc) noexcept {
         return static_cast<core::u32>(desc.additional_mips.size()) + 1U;
+    }
+
+    [[nodiscard]] constexpr bool isValidTextureCubeStorageDesc(TextureCubeStorageDesc const &desc) noexcept {
+        return desc.size > 0 &&
+               (desc.format == TextureFormat::R8G8B8A8Unorm || desc.format == TextureFormat::R16G16B16A16Float) &&
+               desc.mip_count > 0 &&
+               desc.mip_count <= fullMipCount(desc.size, desc.size);
     }
 
     [[nodiscard]] constexpr bool isValidTexture2DDesc(Texture2DDesc const &desc) noexcept {
@@ -268,8 +287,10 @@ namespace delta::grfx::rhi {
         ~TextureCube();
 
         [[nodiscard]] core::Status    create(TextureCubeDesc const &desc);
+        [[nodiscard]] core::Status    createStorage(TextureCubeStorageDesc const &desc);
         void                          destroy();
         void                          bindToSlot(core::u32 texture_slot) const;
+        void                          bindImageToSlot(core::u32 image_slot, core::u32 mip_level, TextureImageAccess access) const;
         [[nodiscard]] bool            isValid() const noexcept;
         [[nodiscard]] Extent2D        extent() const noexcept;
         [[nodiscard]] TextureFormat   format() const noexcept;

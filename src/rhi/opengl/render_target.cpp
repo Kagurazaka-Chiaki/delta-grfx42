@@ -12,8 +12,38 @@
 namespace delta::grfx::rhi {
     namespace {
 
-        bool isValidExtent(Extent2D extent) {
-            return extent.width > 0 && extent.height > 0;
+        struct OpenGLTextureFormatDesc {
+            GLint  internal_format = GL_SRGB8_ALPHA8;
+            GLenum external_format = GL_RGBA;
+            GLenum pixel_type      = GL_UNSIGNED_BYTE;
+        };
+
+        [[nodiscard]] OpenGLTextureFormatDesc textureFormatToOpenGL(TextureFormat format) noexcept {
+            switch (format) {
+                case TextureFormat::R8G8B8A8Srgb:
+                    return {
+                        .internal_format = GL_SRGB8_ALPHA8,
+                        .external_format = GL_RGBA,
+                        .pixel_type      = GL_UNSIGNED_BYTE,
+                    };
+                case TextureFormat::R8G8B8A8Unorm:
+                    return {
+                        .internal_format = GL_RGBA8,
+                        .external_format = GL_RGBA,
+                        .pixel_type      = GL_UNSIGNED_BYTE,
+                    };
+                case TextureFormat::R16G16B16A16Float:
+                    return {
+                        .internal_format = GL_RGBA16F,
+                        .external_format = GL_RGBA,
+                        .pixel_type      = GL_HALF_FLOAT,
+                    };
+                case TextureFormat::Unknown:
+                case TextureFormat::D24Unorm:
+                case TextureFormat::D24UnormS8:
+                    return {};
+            }
+            return {};
         }
 
     } // namespace
@@ -22,9 +52,13 @@ namespace delta::grfx::rhi {
         destroy();
     }
 
-    core::Status RenderTarget::create(Extent2D extent) {
+    core::Status RenderTarget::create(RenderTargetDesc const &desc) {
+        Extent2D const extent = desc.extent;
         if (!isValidExtent(extent)) {
             return core::fail(core::ErrorCode::InvalidArgument, "Render target extent must be greater than zero.");
+        }
+        if (!isColorTextureFormat(desc.color_format)) {
+            return core::fail(core::ErrorCode::InvalidArgument, "Render target color format must be color-renderable.");
         }
 
         destroy();
@@ -37,15 +71,16 @@ namespace delta::grfx::rhi {
 
         glGenTextures(1, &color_texture_);
         glBindTexture(GL_TEXTURE_2D, color_texture_);
+        OpenGLTextureFormatDesc const color_format = textureFormatToOpenGL(desc.color_format);
         glTexImage2D(
             GL_TEXTURE_2D,
             0,
-            GL_SRGB8_ALPHA8,
+            color_format.internal_format,
             extent.width,
             extent.height,
             0,
-            GL_RGBA,
-            GL_UNSIGNED_BYTE,
+            color_format.external_format,
+            color_format.pixel_type,
             nullptr
         );
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -89,7 +124,8 @@ namespace delta::grfx::rhi {
             return core::fail(core::ErrorCode::RuntimeError, "OpenGL framebuffer is incomplete.");
         }
 
-        extent_ = extent;
+        extent_       = extent;
+        color_format_ = desc.color_format;
         return {};
     }
 
@@ -109,19 +145,22 @@ namespace delta::grfx::rhi {
             framebuffer_ = 0;
         }
 
-        extent_ = {};
+        extent_       = {};
+        color_format_ = TextureFormat::R8G8B8A8Srgb;
     }
 
-    bool RenderTarget::resize(Extent2D extent) {
+    bool RenderTarget::resize(RenderTargetDesc const &desc) {
+        Extent2D const extent = desc.extent;
         if (!isValidExtent(extent)) {
             return false;
         }
 
-        if (framebuffer_ != 0 && extent_.width == extent.width && extent_.height == extent.height) {
+        if (framebuffer_ != 0 && extent_.width == extent.width && extent_.height == extent.height &&
+            color_format_ == desc.color_format) {
             return true;
         }
 
-        return core::ok(create(extent));
+        return core::ok(create(desc));
     }
 
     void RenderTarget::begin(ClearColor clear_color) {
@@ -185,6 +224,9 @@ namespace delta::grfx::rhi {
         if (framebuffer_ == 0 || !isValidExtent(extent_)) {
             return core::fail(core::ErrorCode::RuntimeError, "Render target is not available for readback.");
         }
+        if (color_format_ != TextureFormat::R8G8B8A8Srgb && color_format_ != TextureFormat::R8G8B8A8Unorm) {
+            return core::fail(core::ErrorCode::UnsupportedOperation, "RGBA8 readback requires an LDR render target.");
+        }
 
         GLint previous_framebuffer    = 0;
         GLint previous_pack_alignment = 0;
@@ -220,7 +262,6 @@ namespace delta::grfx::rhi {
 
         return RenderTargetReadback{
             .extent       = extent_,
-            .encoding     = color::kSrgbEncoding,
             .pixels_rgba8 = std::move(top_left_pixels),
         };
     }
@@ -233,7 +274,7 @@ namespace delta::grfx::rhi {
         return Texture2DView{
             .texture_id = color_texture_,
             .extent     = extent_,
-            .format     = TextureFormat::R8G8B8A8Srgb,
+            .format     = color_format_,
         };
     }
 
@@ -247,6 +288,10 @@ namespace delta::grfx::rhi {
 
     Extent2D RenderTarget::extent() const {
         return extent_;
+    }
+
+    TextureFormat RenderTarget::colorFormat() const noexcept {
+        return color_format_;
     }
 
 } // namespace delta::grfx::rhi

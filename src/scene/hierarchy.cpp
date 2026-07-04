@@ -246,7 +246,7 @@ namespace delta::grfx::scene {
             }
 
             math::Mat4x4 const                            new_local     = *parent_inverse * *old_world;
-            std::optional<TransformDecomposeResult> const decomposition = tryDecomposeSceneTransform(new_local);
+            std::optional<TransformDecomposeReport> const decomposition = tryDecomposeSceneTransform(new_local);
             if (!decomposition.has_value()) {
                 return hierarchyError(
                     ValidationErrorCode::HierarchyTransformInvalid,

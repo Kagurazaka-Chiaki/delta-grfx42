@@ -18,8 +18,10 @@ namespace delta::grfx::render {
     struct ResolvedDebugTextureView {
         DebugInspectableResourceDesc desc;
         DebugTextureResourceRef      resource;
-        DebugTextureViewMode         mode = DebugTextureViewMode::Rgb;
-        CubemapFace                  face = CubemapFace::PositiveX;
+        DebugTextureViewMode         mode  = DebugTextureViewMode::Rgb;
+        core::u32                    mip   = 0;
+        core::u32                    layer = 0;
+        CubemapFace                  face  = CubemapFace::PositiveX;
     };
 
     class FrameDebugRegistry {

@@ -16,33 +16,33 @@
 namespace delta::grfx::console {
     namespace {
 
-        [[nodiscard]] CommandResult reparentCommand(CommandInvocation const &invocation) {
+        [[nodiscard]] CommandReport reparentCommand(CommandInvocation const &invocation) {
             CommandInvocation const                                body_invocation = sceneCommandBodyInvocation(invocation, {"scene", "output"});
             core::Result<command::text::SceneCommandRequest> const request =
                 command::text::parseSceneCommand(body_invocation);
             if (!core::ok(request)) {
-                return failureResult(2, request.error().message, "schema");
+                return failureReport(2, request.error().message, "schema");
             }
 
             std::string const *output_path = optionValue(invocation, "output");
             if (output_path == nullptr || output_path->empty()) {
-                return failureResult(2, "--output is required for mutation commands.", "schema");
+                return failureReport(2, "--output is required for mutation commands.", "schema");
             }
 
             HeadlessSceneCommandAdapter session;
-            CommandResult               load_result = loadHeadlessSession(invocation, session);
+            CommandReport               load_result = loadHeadlessSession(invocation, session);
             if (!load_result.succeeded()) {
                 return load_result;
             }
 
-            CommandResult result = session.execute(*request);
+            CommandReport result = session.execute(*request);
             if (!result.succeeded()) {
                 return result;
             }
 
             core::Status const save_status = session.saveScene(*output_path);
             if (!core::ok(save_status)) {
-                return failureResult(1, "Scene save failed: " + save_status.error().message, "io");
+                return failureReport(1, "Scene save failed: " + save_status.error().message, "io");
             }
 
             result.stdout_lines.push_back("scene output: " + *output_path);

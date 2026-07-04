@@ -16,7 +16,7 @@ namespace delta::grfx::scene {
 
     } // namespace
 
-    std::optional<TransformDecomposeResult> tryDecomposeSceneTransform(
+    std::optional<TransformDecomposeReport> tryDecomposeSceneTransform(
         math::Mat4x4              matrix,
         TransformDecomposeOptions options
     ) noexcept {
@@ -28,7 +28,7 @@ namespace delta::grfx::scene {
         std::optional<math::TrsDecomposition> const exact =
             math::tryDecomposeTrsExact(*affine, options.affine_epsilon);
         if (exact.has_value()) {
-            return TransformDecomposeResult{
+            return TransformDecomposeReport{
                 .transform = toTransformComponent(*exact),
             };
         }
@@ -48,7 +48,7 @@ namespace delta::grfx::scene {
             return std::nullopt;
         }
 
-        return TransformDecomposeResult{
+        return TransformDecomposeReport{
             .transform            = toTransformComponent(projected->trs),
             .shear_error          = projected->shear_error,
             .reconstruction_error = projected->reconstruction_error,

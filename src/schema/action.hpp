@@ -7,7 +7,7 @@
 
 namespace delta::grfx::schema {
 
-    using ActionInvokeFn = SchemaOperationResult (*)(PropertyAccessContext &context);
+    using ActionInvokeFn = SchemaOperationOutcome (*)(PropertyAccessContext &context);
 
     struct ActionUiDesc {
         std::string_view group;

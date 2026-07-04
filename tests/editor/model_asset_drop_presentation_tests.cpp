@@ -1,4 +1,4 @@
-#include "editor/imgui/asset_drag_payload.hpp"
+#include "editor/imgui/drag_drop/asset_drag_payload.hpp"
 #include "editor/imgui/inspectors/property_schema.hpp"
 #include "scene/schema.hpp"
 

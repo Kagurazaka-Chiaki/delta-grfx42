@@ -1,6 +1,7 @@
 #include "persist/capture/capture_codec.hpp"
 
 #include "core/result.hpp"
+#include "render/core/debug_option_codec.hpp"
 #include "render/core/debug_options.hpp"
 #include "shader/source.hpp"
 
@@ -33,182 +34,6 @@ namespace delta::grfx::persist::capture {
             return false;
         }
 
-        [[nodiscard]] std::string_view staticMeshShaderName(render::StaticMeshShaderVariant shader) noexcept {
-            switch (shader) {
-                case render::StaticMeshShaderVariant::Primitive:
-                    return "primitive";
-                case render::StaticMeshShaderVariant::FlatLit:
-                    return "flat_lit";
-                case render::StaticMeshShaderVariant::Pbr:
-                    return "pbr";
-                case render::StaticMeshShaderVariant::DebugNormalColor:
-                    return "debug_normal_color";
-            }
-            return "unknown";
-        }
-
-        [[nodiscard]] bool parseStaticMeshShader(std::string_view text, render::StaticMeshShaderVariant &shader) {
-            if (text == "primitive") {
-                shader = render::StaticMeshShaderVariant::Primitive;
-                return true;
-            }
-            if (text == "flat_lit") {
-                shader = render::StaticMeshShaderVariant::FlatLit;
-                return true;
-            }
-            if (text == "pbr") {
-                shader = render::StaticMeshShaderVariant::Pbr;
-                return true;
-            }
-            if (text == "debug_normal_color") {
-                shader = render::StaticMeshShaderVariant::DebugNormalColor;
-                return true;
-            }
-            return false;
-        }
-
-        [[nodiscard]] std::string_view pbrDebugName(render::PbrDebugMode mode) noexcept {
-            switch (mode) {
-                case render::PbrDebugMode::Final:
-                    return "final";
-                case render::PbrDebugMode::DirectSpecular:
-                    return "direct_specular";
-                case render::PbrDebugMode::DiffuseIbl:
-                    return "diffuse_ibl";
-                case render::PbrDebugMode::PrefilteredSpecular:
-                    return "prefiltered_specular";
-                case render::PbrDebugMode::SpecularBrdf:
-                    return "specular_brdf";
-                case render::PbrDebugMode::SpecularIbl:
-                    return "specular_ibl";
-                case render::PbrDebugMode::PrefilteredSpecularF0:
-                    return "prefiltered_specular_f0";
-                case render::PbrDebugMode::SpecularWeight:
-                    return "specular_weight";
-                case render::PbrDebugMode::F0:
-                    return "f0";
-                case render::PbrDebugMode::MetallicRoughness:
-                    return "metallic_roughness";
-            }
-            return "unknown";
-        }
-
-        [[nodiscard]] bool parsePbrDebug(std::string_view text, render::PbrDebugMode &mode) {
-            if (text == "final") {
-                mode = render::PbrDebugMode::Final;
-                return true;
-            }
-            if (text == "direct_specular" || text == "direct-specular") {
-                mode = render::PbrDebugMode::DirectSpecular;
-                return true;
-            }
-            if (text == "diffuse_ibl" || text == "diffuse-ibl") {
-                mode = render::PbrDebugMode::DiffuseIbl;
-                return true;
-            }
-            if (text == "prefiltered_specular" || text == "prefiltered-specular") {
-                mode = render::PbrDebugMode::PrefilteredSpecular;
-                return true;
-            }
-            if (text == "specular_brdf" || text == "specular-brdf") {
-                mode = render::PbrDebugMode::SpecularBrdf;
-                return true;
-            }
-            if (text == "specular_ibl" || text == "specular-ibl") {
-                mode = render::PbrDebugMode::SpecularIbl;
-                return true;
-            }
-            if (text == "prefiltered_specular_f0" || text == "prefiltered-specular-f0") {
-                mode = render::PbrDebugMode::PrefilteredSpecularF0;
-                return true;
-            }
-            if (text == "specular_weight" || text == "specular-weight") {
-                mode = render::PbrDebugMode::SpecularWeight;
-                return true;
-            }
-            if (text == "f0") {
-                mode = render::PbrDebugMode::F0;
-                return true;
-            }
-            if (text == "metallic_roughness" || text == "metallic-roughness") {
-                mode = render::PbrDebugMode::MetallicRoughness;
-                return true;
-            }
-            return false;
-        }
-
-        [[nodiscard]] std::string_view staticMeshRasterName(render::StaticMeshRasterMode mode) noexcept {
-            switch (mode) {
-                case render::StaticMeshRasterMode::Solid:
-                    return "solid";
-                case render::StaticMeshRasterMode::Wireframe:
-                    return "wireframe";
-            }
-            return "unknown";
-        }
-
-        [[nodiscard]] bool parseStaticMeshRaster(std::string_view text, render::StaticMeshRasterMode &mode) {
-            if (text == "solid") {
-                mode = render::StaticMeshRasterMode::Solid;
-                return true;
-            }
-            if (text == "wireframe") {
-                mode = render::StaticMeshRasterMode::Wireframe;
-                return true;
-            }
-            return false;
-        }
-
-        [[nodiscard]] std::string_view viewDebugName(render::ViewDebugMode mode) noexcept {
-            switch (mode) {
-                case render::ViewDebugMode::SceneCamera:
-                    return "scene_camera";
-                case render::ViewDebugMode::FixedTranslate:
-                    return "fixed_translate";
-            }
-            return "unknown";
-        }
-
-        [[nodiscard]] bool parseViewDebug(std::string_view text, render::ViewDebugMode &mode) {
-            if (text == "scene_camera") {
-                mode = render::ViewDebugMode::SceneCamera;
-                return true;
-            }
-            if (text == "fixed_translate") {
-                mode = render::ViewDebugMode::FixedTranslate;
-                return true;
-            }
-            return false;
-        }
-
-        [[nodiscard]] std::string_view projectionDebugName(render::ProjectionDebugMode mode) noexcept {
-            switch (mode) {
-                case render::ProjectionDebugMode::SceneCamera:
-                    return "scene_camera";
-                case render::ProjectionDebugMode::Identity:
-                    return "identity";
-                case render::ProjectionDebugMode::Orthographic:
-                    return "orthographic";
-            }
-            return "unknown";
-        }
-
-        [[nodiscard]] bool parseProjectionDebug(std::string_view text, render::ProjectionDebugMode &mode) {
-            if (text == "scene_camera") {
-                mode = render::ProjectionDebugMode::SceneCamera;
-                return true;
-            }
-            if (text == "identity") {
-                mode = render::ProjectionDebugMode::Identity;
-                return true;
-            }
-            if (text == "orthographic") {
-                mode = render::ProjectionDebugMode::Orthographic;
-                return true;
-            }
-            return false;
-        }
-
         [[nodiscard]] std::string_view overlayDepthName(render::DebugOverlayDepthMode mode) noexcept {
             switch (mode) {
                 case render::DebugOverlayDepthMode::AlwaysVisible:
@@ -233,11 +58,13 @@ namespace delta::grfx::persist::capture {
 
         [[nodiscard]] Json debugOptionsJson(render::RenderDebugOptions const &debug) {
             Json value                  = Json::object();
-            value["static_mesh_shader"] = staticMeshShaderName(debug.static_mesh_shader);
-            value["pbr_debug"]          = pbrDebugName(debug.pbr_debug_mode);
-            value["static_mesh_raster"] = staticMeshRasterName(debug.static_mesh_raster);
-            value["view"]               = viewDebugName(debug.view);
-            value["projection"]         = projectionDebugName(debug.projection);
+            value["static_mesh_shader"] = render::staticMeshShaderCaptureName(debug.static_mesh_shader);
+            value["pbr_debug"]          = render::pbrDebugCaptureName(debug.pbr_debug_mode);
+            value["static_mesh_raster"] = render::staticMeshRasterCaptureName(debug.static_mesh_raster);
+            value["view"]               = render::viewDebugCaptureName(debug.view);
+            value["projection"]         = render::projectionDebugCaptureName(debug.projection);
+            value["ibl_backend"]        = render::iblBackendCaptureName(debug.ibl_backend);
+            value["ibl_update"]         = render::iblUpdateCaptureName(debug.ibl_update);
             return value;
         }
 
@@ -253,7 +80,7 @@ namespace delta::grfx::persist::capture {
             if (!core::ok(status)) {
                 return core::fail(status.error());
             }
-            if (!parseStaticMeshShader(static_mesh_shader, parsed.static_mesh_shader)) {
+            if (!render::parseStaticMeshShaderCaptureName(static_mesh_shader, parsed.static_mesh_shader)) {
                 return core::fail(core::ErrorCode::InvalidArgument, std::string{path} + ".static_mesh_shader is unsupported.");
             }
 
@@ -262,7 +89,7 @@ namespace delta::grfx::persist::capture {
             if (!core::ok(status)) {
                 return core::fail(status.error());
             }
-            if (!parsePbrDebug(pbr_debug, parsed.pbr_debug_mode)) {
+            if (!render::parsePbrDebugCaptureName(pbr_debug, parsed.pbr_debug_mode)) {
                 return core::fail(core::ErrorCode::InvalidArgument, std::string{path} + ".pbr_debug is unsupported.");
             }
 
@@ -271,7 +98,7 @@ namespace delta::grfx::persist::capture {
             if (!core::ok(status)) {
                 return core::fail(status.error());
             }
-            if (!parseStaticMeshRaster(raster, parsed.static_mesh_raster)) {
+            if (!render::parseStaticMeshRasterCaptureName(raster, parsed.static_mesh_raster)) {
                 return core::fail(core::ErrorCode::InvalidArgument, std::string{path} + ".static_mesh_raster is unsupported.");
             }
 
@@ -280,7 +107,7 @@ namespace delta::grfx::persist::capture {
             if (!core::ok(status)) {
                 return core::fail(status.error());
             }
-            if (!parseViewDebug(view, parsed.view)) {
+            if (!render::parseViewDebugCaptureName(view, parsed.view)) {
                 return core::fail(core::ErrorCode::InvalidArgument, std::string{path} + ".view is unsupported.");
             }
 
@@ -289,8 +116,26 @@ namespace delta::grfx::persist::capture {
             if (!core::ok(status)) {
                 return core::fail(status.error());
             }
-            if (!parseProjectionDebug(projection, parsed.projection)) {
+            if (!render::parseProjectionDebugCaptureName(projection, parsed.projection)) {
                 return core::fail(core::ErrorCode::InvalidArgument, std::string{path} + ".projection is unsupported.");
+            }
+
+            std::string ibl_backend = std::string{render::iblBackendCaptureName(parsed.ibl_backend)};
+            status                  = debug.optionalString("ibl_backend", ibl_backend);
+            if (!core::ok(status)) {
+                return core::fail(status.error());
+            }
+            if (!render::parseIblBackendCaptureName(ibl_backend, parsed.ibl_backend)) {
+                return core::fail(core::ErrorCode::InvalidArgument, std::string{path} + ".ibl_backend is unsupported.");
+            }
+
+            std::string ibl_update = "auto";
+            status                 = debug.optionalString("ibl_update", ibl_update);
+            if (!core::ok(status)) {
+                return core::fail(status.error());
+            }
+            if (!render::parseIblUpdateCaptureName(ibl_update, parsed.ibl_update)) {
+                return core::fail(core::ErrorCode::InvalidArgument, std::string{path} + ".ibl_update is unsupported.");
             }
             return parsed;
         }
@@ -421,10 +266,10 @@ namespace delta::grfx::persist::capture {
             return request;
         }
 
-        [[nodiscard]] core::Result<RenderShotResult> parseResult(Json const &value) {
+        [[nodiscard]] core::Result<RenderShotReport> parseRenderShotReport(Json const &value) {
             json_io::JsonObjectView result{value, "capture.result"};
 
-            RenderShotResult parsed;
+            RenderShotReport parsed;
             core::Status     status = result.requiredPositiveInt("frame", parsed.frame);
             if (!core::ok(status)) {
                 return core::fail(status.error());
@@ -514,7 +359,7 @@ namespace delta::grfx::persist::capture {
             return result;
         }
 
-        [[nodiscard]] Json resultJson(RenderShotResult const &result) {
+        [[nodiscard]] Json renderShotReportJson(RenderShotReport const &result) {
             Json value                = Json::object();
             value["frame"]            = result.frame;
             value["width"]            = result.width;
@@ -569,12 +414,12 @@ namespace delta::grfx::persist::capture {
             return core::fail(request.error());
         }
 
-        std::optional<RenderShotResult> parsed_result;
+        std::optional<RenderShotReport> parsed_result;
         if (Json const *result_value = root.optionalField("result"); result_value != nullptr) {
             if (!result_value->is_object()) {
                 return core::fail(core::ErrorCode::ParseError, "capture.result must be an object.");
             }
-            core::Result<RenderShotResult> result = parseResult(*result_value);
+            core::Result<RenderShotReport> result = parseRenderShotReport(*result_value);
             if (!core::ok(result)) {
                 return core::fail(result.error());
             }
@@ -600,7 +445,7 @@ namespace delta::grfx::persist::capture {
         root["scene"]       = *scene_json;
         root["render_shot"] = renderShotJson(asset.render_shot);
         if (asset.result.has_value()) {
-            root["result"] = resultJson(*asset.result);
+            root["result"] = renderShotReportJson(*asset.result);
         }
         return root;
     }

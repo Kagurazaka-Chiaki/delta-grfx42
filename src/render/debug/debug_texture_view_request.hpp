@@ -5,6 +5,8 @@
 #include "render/debug/frame_debug_snapshot.hpp"
 #include "render/ibl/cubemap_face.hpp"
 
+#include <string>
+
 namespace delta::grfx::render {
 
     enum class DebugTextureViewMode {
@@ -19,6 +21,7 @@ namespace delta::grfx::render {
         core::u32            mip         = 0;
         core::u32            layer       = 0;
         CubemapFace          face        = CubemapFace::PositiveX;
+        std::string          resource_name;
     };
 
 } // namespace delta::grfx::render

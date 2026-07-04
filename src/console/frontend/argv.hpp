@@ -6,7 +6,7 @@
 
 namespace delta::grfx::console {
 
-    [[nodiscard]] CommandResult runArgv(ConsoleKernel const &kernel, int argc, char **argv);
+    [[nodiscard]] CommandReport runArgv(ConsoleKernel const &kernel, int argc, char **argv);
 
 } // namespace delta::grfx::console
 

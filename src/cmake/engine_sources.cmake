@@ -34,12 +34,12 @@ set(DELTA_GRFX_ENGINE_SOURCES
     command/property/property.cpp
     command/core/registry.cpp
     command/compose/transaction.cpp
-    camera/projection_edit.cpp
     console/cmd/app_context.cpp
     console/cmd/app_run.cpp
     console/cmd/application.cpp
     console/cmd/asset_inspect.cpp
     console/cmd/asset_inspect_report.cpp
+    console/cmd/camera_reset.cpp
     console/cmd/command_support.cpp
     console/cmd/help.cpp
     console/cmd/render_shot.cpp
@@ -52,18 +52,21 @@ set(DELTA_GRFX_ENGINE_SOURCES
     console/frontend/argv.cpp
     console/adapter/headless/scene.cpp
     editor/editor_command_host.cpp
-    editor/console/session.cpp
+    editor/editor_state.cpp
+    console/adapter/editor/session.cpp
     engine/subsystem/editor_subsystem.cpp
-    editor/imgui/console_panel.cpp
-    editor/imgui/debug_panel.cpp
+    editor/imgui/panels/console_panel.cpp
+    editor/imgui/panels/debug_panel.cpp
     editor/imgui/content_browser/content_browser.cpp
     editor/imgui/content_browser/content_browser_types.cpp
-    editor/imgui/content_panel.cpp
-    editor/imgui/editor_dockspace.cpp
-    editor/imgui/editor_shortcuts.cpp
-    editor/imgui/editor_status_bar.cpp
-    editor/imgui/hierarchy_panel.cpp
-    editor/imgui/imgui_editor_layer.cpp
+    editor/imgui/panels/content_panel.cpp
+    editor/imgui/host/editor_dockspace.cpp
+    editor/imgui/host/editor_interaction_controller.cpp
+    editor/imgui/host/editor_shell.cpp
+    editor/imgui/host/editor_shortcuts.cpp
+    editor/imgui/host/editor_status_bar.cpp
+    editor/imgui/panels/hierarchy_panel.cpp
+    editor/imgui/host/imgui_editor_layer.cpp
     editor/imgui/inspectors/component_inspector_presentation.cpp
     editor/imgui/inspectors/material_inspector.cpp
     editor/imgui/inspectors/property_binding_resolver.cpp
@@ -74,10 +77,9 @@ set(DELTA_GRFX_ENGINE_SOURCES
     editor/imgui/inspectors/property_schema_inspector.cpp
     editor/imgui/inspectors/property_schema_inspector_access.cpp
     editor/imgui/inspectors/property_schema_sections.cpp
-    editor/imgui/inspector_panel.cpp
-    editor/imgui/view_family_panel.cpp
-    editor/imgui/viewport_panel.cpp
-    editor/imgui/widgets/camera_inspector.cpp
+    editor/imgui/panels/inspector_panel.cpp
+    editor/imgui/panels/scene_view_panel.cpp
+    editor/imgui/panels/view_family_panel.cpp
     editor/imgui/widgets/property_grid.cpp
     editor/imgui/widgets/viewport_header.cpp
     editor/viewport/camera_controller.cpp
@@ -107,13 +109,7 @@ set(DELTA_GRFX_ENGINE_SOURCES
     platform/glfw/glfw_input_provider.cpp
     platform/glfw/glfw_window.cpp
     engine/subsystem/window_subsystem.cpp
-    rhi/opengl/context.cpp
-    rhi/opengl/dynamic_vertex_buffer.cpp
-    rhi/opengl/graphics_pipeline.cpp
-    rhi/opengl/mesh_buffer.cpp
-    rhi/opengl/render_target.cpp
-    rhi/opengl/texture.cpp
-    rhi/opengl/uniform_buffer.cpp
+    render/core/debug_option_codec.cpp
     render/core/render_frame_data.cpp
     render/server/render_server.cpp
     engine/subsystem/render_subsystem.cpp
@@ -122,6 +118,7 @@ set(DELTA_GRFX_ENGINE_SOURCES
     render/draw/debug_grid_draw.cpp
     render/draw/debug_line_draw.cpp
     render/draw/debug_texture_view_draw.cpp
+    render/draw/tone_map_draw.cpp
     render/extract/environment_extraction.cpp
     render/extract/render_extraction.cpp
     render/extract/render_submission_builder.cpp
@@ -137,6 +134,9 @@ set(DELTA_GRFX_ENGINE_SOURCES
     render/ibl/specular_brdf_lut_bake.cpp
     render/ibl/specular_prefilter_bake.cpp
     render/cache/ibl_cache.cpp
+    render/cache/ibl_cache_bake.cpp
+    render/cache/ibl_cache_debug.cpp
+    render/cache/ibl_cache_skybox.cpp
     render/cache/static_mesh_gpu_cache.cpp
     render/material/static_mesh_material_resolver.cpp
     render/pipeline/static_mesh_program.cpp
@@ -185,6 +185,4 @@ set(DELTA_GRFX_ENGINE_SOURCES
     shader/slang_toolchain.cpp
     shader/subprocess_compiler.cpp
     ui/imgui_layer.cpp
-    third_party/stb_image_write_impl.cpp
-    third_party/tiny_gltf_impl.cpp
 )

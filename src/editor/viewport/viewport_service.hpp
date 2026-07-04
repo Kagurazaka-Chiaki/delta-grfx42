@@ -27,17 +27,14 @@ namespace delta::grfx::editor {
     class ViewportService {
       public:
         void beginFrame();
-        void submitPanelState(viewport::ViewportPanelState state);
-        void update(scene::World &world);
-        void update(scene::World &world, input::InputSnapshot const &input, float delta_seconds = 0.0F);
-        void update(scene::World &world, render::RenderServer &render);
-        void update(
+        void submitSceneViewPanelState(viewport::SceneViewPanelState state);
+        void update(scene::World &world, input::InputSnapshot const &input, float delta_seconds);
+        void updateAndSubmit(
             scene::World               &world,
             render::RenderServer       &render,
             input::InputSnapshot const &input,
-            float                       delta_seconds = 0.0F
+            float                       delta_seconds
         );
-        void               submit(render::RenderServer &render);
         void               syncCameraControllers(scene::World const &world);
         [[nodiscard]] bool frameStaticMesh(
             scene::World             &world,
@@ -49,15 +46,17 @@ namespace delta::grfx::editor {
         [[nodiscard]] bool                                           cursorCaptureRequested() const noexcept;
 
       private:
+        void submit(render::RenderServer &render);
+
         [[nodiscard]] viewport::CameraController &controllerFor(
             std::string_view    viewport_name,
             scene::World const &world
         );
 
         [[nodiscard]] static viewport::CameraControllerInput cameraInputFor(
-            viewport::ViewportPanelState const &state,
-            input::InputSnapshot const         &input,
-            float                               delta_seconds
+            viewport::SceneViewPanelState const &state,
+            input::InputSnapshot const          &input,
+            float                                delta_seconds
         ) noexcept;
 
         viewport::ViewportContext context_;

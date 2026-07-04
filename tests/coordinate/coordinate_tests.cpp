@@ -76,10 +76,18 @@ namespace delta::grfx::coordinate {
             CHECK(std::string{worldSpaceName(WorldSpaceId::GltfWorld)} == "gltf_world");
             CHECK(std::string{worldSpaceName(WorldSpaceId::ObjYUpWorld)} == "obj_y_up_world");
             CHECK(std::string{worldSpaceName(WorldSpaceId::GodotWorld)} == "godot_world");
+            CHECK(parseWorldSpaceId("blender") == WorldSpaceId::BlenderWorld);
+            CHECK(parseWorldSpaceId("opengl") == WorldSpaceId::GodotWorld);
+            CHECK_FALSE(parseWorldSpaceId("vulkan").has_value());
             CHECK(worldSpaceConvention(WorldSpaceId::DefaultWorld).kUpAxis == DefaultWorldSpace::kUpAxis);
             CHECK(worldSpaceConvention(WorldSpaceId::GltfWorld).kForwardAxis == GltfWorldSpace::kForwardAxis);
             CHECK(worldSpaceConvention(WorldSpaceId::ObjYUpWorld).kForwardAxis == ObjYUpWorldSpace::kForwardAxis);
             CHECK(worldSpaceConvention(WorldSpaceId::GodotWorld).kForwardAxis == GodotWorldSpace::kForwardAxis);
+        }
+
+        TEST_CASE("default world up comes from default world convention") {
+            CHECK(worldUp(worldSpaceConvention(WorldSpaceId::DefaultWorld)) == math::Vec3{0.0F, 0.0F, 1.0F});
+            CHECK(defaultWorldUp() == worldUp(worldSpaceConvention(WorldSpaceId::DefaultWorld)));
         }
 
         TEST_CASE("basis transform converts OBJ Y-up world to default world") {

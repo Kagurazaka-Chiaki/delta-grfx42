@@ -63,6 +63,7 @@ namespace delta::grfx::persist::scene {
         SceneComponentCodecRegistry const &registry
     ) {
         SceneAsset result;
+        result.settings = world.settings();
         for (grfx::scene::EntityId const entity: world.entities()) {
             core::Result<SceneEntityAsset> serialized = captureEntity(world, entity, registry);
             if (!core::ok(serialized)) {

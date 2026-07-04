@@ -13,6 +13,7 @@
 
 #include <doctest/doctest.h>
 
+#include "coordinate/space.hpp"
 #include "feature/camera/world_camera.hpp"
 #include "feature/directional_light/component.hpp"
 #include "feature/skybox/component.hpp"
@@ -22,16 +23,23 @@ namespace delta::grfx::scene {
 
     namespace {
 
-        TEST_CASE("World defines default up from default space") {
-            CHECK(World::kUpAxis == math::AxisDirection3{math::Axis3::Z, math::Sign::Positive});
-            CHECK(World::worldUp() == math::Vec3{0.0F, 0.0F, 1.0F});
-        }
-
         TEST_CASE("World reset starts with no feature-owned camera") {
             World const world{};
 
             CHECK(world.entities().empty());
             CHECK_FALSE(scene::findMainCameraEntity(world).isValid());
+            CHECK(world.settings().world_up == coordinate::defaultWorldUp());
+        }
+
+        TEST_CASE("World reset restores default world settings") {
+            World world{};
+            world.setSettings(WorldSettings{
+                .world_up = {0.0F, 1.0F, 0.0F},
+            });
+
+            world.reset();
+
+            CHECK(world.settings().world_up == coordinate::defaultWorldUp());
         }
 
         TEST_CASE("World creates and destroys entity id handles with generation checks") {

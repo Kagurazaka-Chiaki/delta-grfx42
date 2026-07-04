@@ -19,6 +19,8 @@ namespace delta::grfx {
         int           width   = 2560;
         int           height  = 1440;
         std::string   title   = "Delta GRFX 02";
+        bool          visible = true;
+        bool          focused = true;
     };
 
     struct FramebufferSize {

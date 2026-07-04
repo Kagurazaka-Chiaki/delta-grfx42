@@ -16,22 +16,22 @@
 namespace delta::grfx::console {
     namespace {
 
-        [[nodiscard]] CommandResult runApplication(AppCommandOptions const &options, bool enable_editor) {
+        [[nodiscard]] CommandReport runApplication(AppCommandOptions const &options, bool enable_editor) {
             Application app{buildAppConfig(options, enable_editor)};
 
             core::Status status = app.initialize();
             if (!core::ok(status)) {
-                return failureResult(1, "startup failed: " + status.error().message, "runtime");
+                return failureReport(1, "startup failed: " + status.error().message, "runtime");
             }
 
             status = populateConfiguredScene(app, options);
             if (!core::ok(status)) {
-                return failureResult(1, status.error().message, "runtime");
+                return failureReport(1, status.error().message, "runtime");
             }
 
             status = app.run();
             if (!core::ok(status)) {
-                return failureResult(1, "runtime failed: " + status.error().message, "runtime");
+                return failureReport(1, "runtime failed: " + status.error().message, "runtime");
             }
 
             return {
@@ -43,18 +43,18 @@ namespace delta::grfx::console {
             };
         }
 
-        [[nodiscard]] CommandResult editorCommand(CommandInvocation const &invocation) {
+        [[nodiscard]] CommandReport editorCommand(CommandInvocation const &invocation) {
             AppCommandOptions options;
-            CommandResult     parse_result = parseAppOptions(invocation, options, false);
+            CommandReport     parse_result = parseAppOptions(invocation, options, false);
             if (!parse_result.succeeded()) {
                 return parse_result;
             }
             return runApplication(options, true);
         }
 
-        [[nodiscard]] CommandResult runtimeCommand(CommandInvocation const &invocation) {
+        [[nodiscard]] CommandReport runtimeCommand(CommandInvocation const &invocation) {
             AppCommandOptions options;
-            CommandResult     parse_result = parseAppOptions(invocation, options, false);
+            CommandReport     parse_result = parseAppOptions(invocation, options, false);
             if (!parse_result.succeeded()) {
                 return parse_result;
             }

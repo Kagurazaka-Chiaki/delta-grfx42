@@ -47,9 +47,9 @@ namespace delta::grfx::editor::imgui {
             scene::StaticMeshComponent const &component,
             asset::AssetServer const         &asset_server,
             MaterialInspector                &material_inspector,
-            EditorComponentEditResult        &result
+            EditorComponentEditReport        &result
         ) {
-            MaterialInspectorResult const material_result = material_inspector.draw(component.material, asset_server);
+            MaterialInspectorReport const material_result = material_inspector.draw(component.material, asset_server);
             result.material_override_action               = material_result.action;
             result.material_override_uri                  = material_result.material_uri;
             result.material_override_desc                 = material_result.material_desc;
@@ -90,7 +90,7 @@ namespace delta::grfx::editor::imgui {
         scene::ScenePropertyAccessContext const &access,
         asset::AssetServer const                &asset_server,
         PropertyGrid                            &grid,
-        EditorComponentEditResult               &result
+        EditorComponentEditReport               &result
     ) {
         EditorCustomInspectorSectionContext context{
             .component_schema   = component_schema,
@@ -110,7 +110,7 @@ namespace delta::grfx::editor::imgui {
     void drawSchemaActions(
         scene::ComponentSchema const &component_schema,
         PropertyGrid                 &grid,
-        EditorComponentEditResult    &result
+        EditorComponentEditReport    &result
     ) {
         for (schema::ActionSchema const &action: component_schema.contract.actions) {
             if (!action.command_id.empty() && grid.button(action.ui.label.data(), action.id.data())) {

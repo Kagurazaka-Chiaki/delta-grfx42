@@ -44,6 +44,7 @@ namespace delta::grfx::render {
         graph.submitSceneForward({
             .static_meshes      = desc.frame_data.static_meshes,
             .directional_lights = desc.frame_data.directional_lights,
+            .point_lights       = desc.frame_data.point_lights,
             .environment        = desc.frame_data.environment,
             .prepared_ibl       = desc.prepared_frame.ibl,
             .viewport_resources = desc.viewport_resources,

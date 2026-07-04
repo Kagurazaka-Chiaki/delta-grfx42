@@ -13,13 +13,14 @@ namespace delta::grfx::render {
                 .viewport      = {.x = 0, .y = 0, .width = 640, .height = 480},
                 .view          = RenderView{RenderViewDesc{}},
             });
-            submission.debug_texture_view_request = DebugTextureViewRequest{
-                .resource_id = 11,
-                .mode        = DebugTextureViewMode::LinearToSrgb,
-                .mip         = 2,
-                .layer       = 3,
-                .face        = CubemapFace::NegativeZ,
-            };
+            DebugTextureViewRequest debug_texture_view_request;
+            debug_texture_view_request.resource_id   = 11;
+            debug_texture_view_request.mode          = DebugTextureViewMode::LinearToSrgb;
+            debug_texture_view_request.mip           = 2;
+            debug_texture_view_request.layer         = 3;
+            debug_texture_view_request.face          = CubemapFace::NegativeZ;
+            debug_texture_view_request.resource_name = "ibl.specular_prefiltered_cubemap";
+            submission.debug_texture_view_request    = debug_texture_view_request;
 
             CHECK(submission.frame_id == 42);
             CHECK(submission.viewport_requests.size() == 1U);
@@ -31,6 +32,7 @@ namespace delta::grfx::render {
                 return;
             }
             CHECK(submission.debug_texture_view_request->resource_id == 11);
+            CHECK(submission.debug_texture_view_request->resource_name == "ibl.specular_prefiltered_cubemap");
             CHECK(submission.debug_texture_view_request->mode == DebugTextureViewMode::LinearToSrgb);
             CHECK(submission.debug_texture_view_request->mip == 2);
             CHECK(submission.debug_texture_view_request->layer == 3);

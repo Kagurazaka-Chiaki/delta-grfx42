@@ -78,12 +78,14 @@ namespace delta::grfx::scene {
             EntityId const camera_entity = scene::findMainCameraEntity(world);
             camera::Camera camera        = scene::camera(world, camera_entity);
 
-            camera.setAspectRatio(16.0F / 9.0F);
-            camera.setNearPlane(0.01F);
+            camera::Projection projection = camera.projection();
+            camera::setAspectRatio(projection, 16.0F / 9.0F);
+            camera::setNearPlane(projection, 0.01F);
+            camera.setProjection(projection);
             scene::setCamera(world, camera_entity, camera);
 
-            CHECK(scene::camera(world, camera_entity).aspectRatio() == 16.0F / 9.0F);
-            CHECK(scene::camera(world, camera_entity).nearPlane() == 0.01F);
+            CHECK(camera::aspectRatio(scene::camera(world, camera_entity).projection()) == 16.0F / 9.0F);
+            CHECK(camera::nearPlane(scene::camera(world, camera_entity).projection()) == 0.01F);
         }
 
         TEST_CASE("World can replace camera component data") {
@@ -92,12 +94,14 @@ namespace delta::grfx::scene {
             EntityId const camera_entity = scene::findMainCameraEntity(world);
             camera::Camera camera{};
 
-            camera.setAspectRatio(4.0F / 3.0F);
-            camera.setFarPlane(500.0F);
+            camera::Projection projection = camera.projection();
+            camera::setAspectRatio(projection, 4.0F / 3.0F);
+            camera::setFarPlane(projection, 500.0F);
+            camera.setProjection(projection);
             scene::setCamera(world, camera_entity, camera);
 
-            CHECK(scene::camera(world, camera_entity).aspectRatio() == 4.0F / 3.0F);
-            CHECK(scene::camera(world, camera_entity).farPlane() == 500.0F);
+            CHECK(camera::aspectRatio(scene::camera(world, camera_entity).projection()) == 4.0F / 3.0F);
+            CHECK(camera::farPlane(scene::camera(world, camera_entity).projection()) == 500.0F);
         }
 
         TEST_CASE("World reset clears directional light components and feature-owned camera") {

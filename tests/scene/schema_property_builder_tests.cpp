@@ -44,7 +44,7 @@ namespace delta::grfx::scene {
                 return schema::propertyLensReadOk(value);
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(core::f32 &target, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(core::f32 &target, Value const &value) {
                 bool const changed = target != value;
                 target             = value;
                 return schema::operationOk(changed);
@@ -59,7 +59,7 @@ namespace delta::grfx::scene {
                 return schema::propertyLensReadOk(value);
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(schema::Vec3Value &target, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(schema::Vec3Value &target, Value const &value) {
                 bool const changed = target != value;
                 target             = value;
                 return schema::operationOk(changed);
@@ -74,7 +74,7 @@ namespace delta::grfx::scene {
                 return schema::propertyLensReadOk(value);
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(schema::AssetRefValue &target, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(schema::AssetRefValue &target, Value const &value) {
                 bool const changed = target != value;
                 target             = value;
                 return schema::operationOk(changed);
@@ -125,7 +125,7 @@ namespace delta::grfx::scene {
                 .read_object  = schema::ConstObjectRef{.object = &component},
                 .write_object = schema::ObjectRef{.object = &component},
             };
-            schema::SchemaOperationResult const write_result =
+            schema::SchemaOperationOutcome const write_result =
                 property.accessor.write(context, schema::PropertyValue{core::f32{7.0F}});
             CHECK(core::ok(write_result.status));
             CHECK(component.value == doctest::Approx(7.0F));
@@ -173,7 +173,7 @@ namespace delta::grfx::scene {
                 .read_object  = schema::ConstObjectRef{.object = &component},
                 .write_object = schema::ObjectRef{.object = &component},
             };
-            schema::SchemaOperationResult const write_result =
+            schema::SchemaOperationOutcome const write_result =
                 property.accessor.write(context, schema::PropertyValue{core::f32{8.0F}});
             CHECK(core::ok(write_result.status));
             CHECK(component.value == doctest::Approx(8.0F));
@@ -270,7 +270,7 @@ namespace delta::grfx::scene {
                 .read_object  = schema::ConstObjectRef{.object = &component},
                 .write_object = schema::ObjectRef{.object = &component},
             };
-            schema::SchemaOperationResult const write_result = registry.writeProperty(
+            schema::SchemaOperationOutcome const write_result = registry.writeProperty(
                 "test.field_readonly_component",
                 "test.field_readonly",
                 context,
@@ -461,7 +461,7 @@ namespace delta::grfx::scene {
                 .read_object  = schema::ConstObjectRef{.object = &component},
                 .write_object = schema::ObjectRef{.object = &component},
             };
-            schema::SchemaOperationResult const write_result = registry.writeProperty(
+            schema::SchemaOperationOutcome const write_result = registry.writeProperty(
                 "test.readonly_field_component",
                 "test.readonly_field",
                 context,

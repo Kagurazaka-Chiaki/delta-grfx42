@@ -1,20 +1,25 @@
 #include "editor/editor_command_host.hpp"
 
+#include "camera/camera.hpp"
 #include "command/core/command.hpp"
 #include "command/core/context.hpp"
+#include "command/property/schema_set_property.hpp"
+#include "command/scene/reparent.hpp"
 #include "editor/editor_selection.hpp"
 #include "scene/entity.hpp"
-#include "scene/schema.hpp"
 #include "scene/validation.hpp"
 #include "scene/world.hpp"
 
 #include <memory>
+#include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 
 #include "feature/builtin.hpp"
 #include "feature/camera/commands.hpp"
 #include "feature/camera/world_camera.hpp"
+#include "schema/runtime/registry.hpp"
 
 namespace delta::grfx::editor {
 
@@ -66,7 +71,90 @@ namespace delta::grfx::editor {
                 scene_registry,
                 target_entity,
                 scene::camera(world, target_entity),
-                selection
+                selection,
+                world.settings().world_up
+            )
+        );
+    }
+
+    command::CommandChangeFlags EditorCommandHost::resetCameraPose(
+        scene::World    &world,
+        EditorSelection &selection,
+        scene::EntityId  target_entity
+    ) {
+        auto const &catalog        = feature::builtinFeatureCatalog();
+        auto const &scene_registry = catalog.sceneComponentRegistry();
+        if (!core::ok(scene::validateHasComponent(world, target_entity, scene_registry, "scene.camera"))) {
+            return command::CommandChangeFlags::None;
+        }
+
+        camera::Camera after_camera = scene::camera(world, target_entity);
+        after_camera.setCameraToWorld(scene::defaultCameraToWorld(world));
+        return executeCommand(
+            world,
+            selection,
+            std::make_unique<command::SetCameraCommand>(
+                "Reset Camera",
+                scene_registry,
+                target_entity,
+                scene::camera(world, target_entity),
+                std::move(after_camera)
+            )
+        );
+    }
+
+    command::CommandChangeFlags EditorCommandHost::reparentEntity(
+        scene::World                  &world,
+        EditorSelection               &selection,
+        scene::EntityId                entity,
+        std::optional<scene::EntityId> parent
+    ) {
+        return reparentEntityWithMode(world, selection, entity, parent, scene::ReparentMode::KeepWorld);
+    }
+
+    command::CommandChangeFlags EditorCommandHost::reparentEntityWithMode(
+        scene::World                  &world,
+        EditorSelection               &selection,
+        scene::EntityId                entity,
+        std::optional<scene::EntityId> parent,
+        scene::ReparentMode            mode
+    ) {
+        command::CommandChangeFlags const flags = executeCommand(
+            world,
+            selection,
+            std::make_unique<command::ReparentEntityCommand>(entity, parent, mode)
+        );
+        if (command::hasAny(flags)) {
+            selection.entity = entity;
+        }
+        return flags;
+    }
+
+    command::CommandChangeFlags EditorCommandHost::setSchemaProperty(
+        scene::World                 &world,
+        EditorSelection              &selection,
+        schema::SchemaRegistry const &registry,
+        scene::EntityId               entity,
+        std::string                   component_id,
+        std::string                   property_id,
+        schema::PropertyValue         before_value,
+        schema::PropertyValue         after_value
+    ) {
+        auto const &catalog                    = feature::builtinFeatureCatalog();
+        auto const &scene_registry             = catalog.sceneComponentRegistry();
+        auto        component_command_bindings = catalog.componentCommandBindings();
+        return executeCommand(
+            world,
+            selection,
+            std::make_unique<command::SchemaSetPropertyCommand>(
+                registry,
+                scene_registry,
+                component_command_bindings,
+                entity,
+                std::move(component_id),
+                std::move(property_id),
+                std::move(before_value),
+                std::move(after_value)
             )
         );
     }

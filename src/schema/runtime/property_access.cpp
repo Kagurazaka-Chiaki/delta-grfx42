@@ -107,7 +107,7 @@ namespace delta::grfx::schema {
         return core::fail(AccessErrorCode::Unknown, "Unhandled property value kind.");
     }
 
-    SchemaOperationResult readReflectedProperty(
+    SchemaOperationOutcome readReflectedProperty(
         core::TypeInfo const        &type_info,
         PropertySchema const        &property,
         PropertyAccessContext const &context,
@@ -173,7 +173,7 @@ namespace delta::grfx::schema {
         return operation(core::fail(AccessErrorCode::Unknown, "Unhandled property value kind."));
     }
 
-    SchemaOperationResult writeReflectedProperty(
+    SchemaOperationOutcome writeReflectedProperty(
         core::TypeInfo const  &type_info,
         PropertySchema const  &property,
         PropertyAccessContext &context,
@@ -196,8 +196,8 @@ namespace delta::grfx::schema {
         PropertyValue before_value;
         bool          can_compare = false;
         if (context.read_object.object != nullptr) {
-            SchemaOperationResult const read_result = readReflectedProperty(type_info, property, context, before_value);
-            can_compare                             = core::ok(read_result.status);
+            SchemaOperationOutcome const read_result = readReflectedProperty(type_info, property, context, before_value);
+            can_compare                              = core::ok(read_result.status);
         }
 
         void *field_address = core::fieldAddress(context.write_object.object, *field);
@@ -253,7 +253,7 @@ namespace delta::grfx::schema {
         return operation(core::fail(AccessErrorCode::Unknown, "Unhandled property value kind."));
     }
 
-    SchemaOperationResult readProperty(
+    SchemaOperationOutcome readProperty(
         core::TypeInfo const        &type_info,
         PropertySchema const        &property,
         PropertyAccessContext const &context,
@@ -271,7 +271,7 @@ namespace delta::grfx::schema {
         return operation(core::fail(AccessErrorCode::Unsupported, "Property has no read accessor."));
     }
 
-    SchemaOperationResult writeProperty(
+    SchemaOperationOutcome writeProperty(
         core::TypeInfo const  &type_info,
         PropertySchema const  &property,
         PropertyAccessContext &context,
@@ -290,7 +290,7 @@ namespace delta::grfx::schema {
         return operation(core::fail(AccessErrorCode::Unsupported, "Property has no write accessor."));
     }
 
-    SchemaOperationResult resetProperty(
+    SchemaOperationOutcome resetProperty(
         core::TypeInfo const &,
         PropertySchema const  &property,
         PropertyAccessContext &context

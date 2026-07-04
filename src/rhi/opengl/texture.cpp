@@ -55,6 +55,18 @@ namespace delta::grfx::rhi {
             return {};
         }
 
+        [[nodiscard]] GLenum textureImageAccessToOpenGL(TextureImageAccess access) noexcept {
+            switch (access) {
+                case TextureImageAccess::ReadOnly:
+                    return GL_READ_ONLY;
+                case TextureImageAccess::WriteOnly:
+                    return GL_WRITE_ONLY;
+                case TextureImageAccess::ReadWrite:
+                    return GL_READ_WRITE;
+            }
+            return GL_READ_ONLY;
+        }
+
         inline constexpr std::array<GLenum, 6> kSkyboxFaceTargets{
             GL_TEXTURE_CUBE_MAP_POSITIVE_X,
             GL_TEXTURE_CUBE_MAP_NEGATIVE_X,
@@ -278,6 +290,38 @@ namespace delta::grfx::rhi {
         return {};
     }
 
+    core::Status TextureCube::createStorage(TextureCubeStorageDesc const &desc) {
+        if (!isValidTextureCubeStorageDesc(desc)) {
+            return core::fail(core::ErrorCode::InvalidArgument, "TextureCube storage descriptor is incomplete or unsupported.");
+        }
+
+        destroy();
+
+        glGenTextures(1, &texture_);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, texture_);
+        OpenGLTextureFormatDesc const format = textureFormatToOpenGL(desc.format);
+        glTexStorage2D(
+            GL_TEXTURE_CUBE_MAP,
+            static_cast<GLsizei>(desc.mip_count),
+            format.internal_format,
+            desc.size,
+            desc.size
+        );
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, desc.mip_count > 1U ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_BASE_LEVEL, 0);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAX_LEVEL, static_cast<GLint>(desc.mip_count - 1U));
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
+
+        extent_    = Extent2D{.width = desc.size, .height = desc.size};
+        format_    = desc.format;
+        mip_count_ = desc.mip_count;
+        return {};
+    }
+
     void TextureCube::destroy() {
         if (texture_ != 0) {
             glDeleteTextures(1, &texture_);
@@ -295,6 +339,23 @@ namespace delta::grfx::rhi {
 
         glActiveTexture(GL_TEXTURE0 + texture_slot);
         glBindTexture(GL_TEXTURE_CUBE_MAP, texture_);
+    }
+
+    void TextureCube::bindImageToSlot(core::u32 image_slot, core::u32 mip_level, TextureImageAccess access) const {
+        if (!isValid() || mip_level >= mip_count_) {
+            return;
+        }
+
+        OpenGLTextureFormatDesc const format = textureFormatToOpenGL(format_);
+        glBindImageTexture(
+            image_slot,
+            texture_,
+            static_cast<GLint>(mip_level),
+            GL_TRUE,
+            0,
+            textureImageAccessToOpenGL(access),
+            format.internal_format
+        );
     }
 
     bool TextureCube::isValid() const noexcept {

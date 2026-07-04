@@ -2,6 +2,7 @@
 #define DELTA_GRFX_CAMERA_FRAMING_HPP
 
 #include "camera/camera.hpp"
+#include "camera/projection_policy.hpp"
 #include "camera/view.hpp"
 #include "math/scalar/scalar.hpp"
 #include "math/vector.hpp"
@@ -144,13 +145,18 @@ namespace delta::grfx::camera {
             return std::nullopt;
         }
 
-        math::Scalar const vertical_fov_y = camera.verticalFovY();
-        math::Scalar const aspect_ratio   = camera.aspectRatio();
-        if (!std::isfinite(vertical_fov_y) || !std::isfinite(aspect_ratio) || aspect_ratio <= math::Scalar{0}) {
+        std::optional<math::Scalar> const vertical_fov_y =
+            ProjectionPolicyView{camera.projection()}.perspectiveVerticalFovY();
+        if (!vertical_fov_y.has_value()) {
             return std::nullopt;
         }
 
-        math::Scalar const vertical_scale   = std::tan(vertical_fov_y * math::Scalar{0.5F});
+        math::Scalar const aspect_ratio = aspectRatio(camera.projection());
+        if (!std::isfinite(*vertical_fov_y) || !std::isfinite(aspect_ratio) || aspect_ratio <= math::Scalar{0}) {
+            return std::nullopt;
+        }
+
+        math::Scalar const vertical_scale   = std::tan(*vertical_fov_y * math::Scalar{0.5F});
         math::Scalar const horizontal_scale = vertical_scale * aspect_ratio;
         if (!std::isfinite(vertical_scale) || !std::isfinite(horizontal_scale) ||
             math::isNearlyZero(vertical_scale) || math::isNearlyZero(horizontal_scale)) {
@@ -174,7 +180,7 @@ namespace delta::grfx::camera {
         }
 
         math::Scalar const                radius           = frameBoundsRadius(bounds, center);
-        std::optional<math::Scalar> const minimum_distance = cameraFrameDistance(vertical_fov_y, 0.0F, margin);
+        std::optional<math::Scalar> const minimum_distance = cameraFrameDistance(*vertical_fov_y, 0.0F, margin);
         if (!minimum_distance.has_value()) {
             return std::nullopt;
         }
@@ -197,7 +203,13 @@ namespace delta::grfx::camera {
             return std::nullopt;
         }
 
-        std::optional<math::Scalar> const distance = cameraFrameDistance(camera.verticalFovY(), radius, margin);
+        std::optional<math::Scalar> const vertical_fov_y =
+            ProjectionPolicyView{camera.projection()}.perspectiveVerticalFovY();
+        if (!vertical_fov_y.has_value()) {
+            return std::nullopt;
+        }
+
+        std::optional<math::Scalar> const distance = cameraFrameDistance(*vertical_fov_y, radius, margin);
         if (!distance.has_value() || !std::isfinite(*distance)) {
             return std::nullopt;
         }
@@ -212,8 +224,10 @@ namespace delta::grfx::camera {
         camera.setCameraToWorld(cameraToWorldFromLookAt(eye, center, world_up));
         math::Scalar const near_plane = math::maximum(math::Scalar{0.001F}, *distance - safe_radius * math::Scalar{2.0F});
         math::Scalar const far_plane  = math::maximum(near_plane + math::Scalar{0.1F}, *distance + safe_radius * math::Scalar{4.0F});
-        camera.setNearPlane(near_plane);
-        camera.setFarPlane(far_plane);
+        Projection         projection = camera.projection();
+        setNearPlane(projection, near_plane);
+        setFarPlane(projection, far_plane);
+        camera.setProjection(projection);
         return camera;
     }
 
@@ -252,8 +266,10 @@ namespace delta::grfx::camera {
             math::maximum(math::Scalar{0.001F}, *distance - depth_extent - safe_radius * math::Scalar{0.5F});
         math::Scalar const far_plane =
             math::maximum(near_plane + math::Scalar{0.1F}, *distance + depth_extent + safe_radius * math::Scalar{2.0F});
-        camera.setNearPlane(near_plane);
-        camera.setFarPlane(far_plane);
+        Projection projection = camera.projection();
+        setNearPlane(projection, near_plane);
+        setFarPlane(projection, far_plane);
+        camera.setProjection(projection);
         return camera;
     }
 

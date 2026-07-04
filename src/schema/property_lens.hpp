@@ -27,19 +27,16 @@ namespace delta::grfx::schema {
     }
 
     template<typename ValueT>
-    struct PropertyLensReadResult {
-        AccessStatus status;
-        ValueT       value{};
-    };
+    using PropertyLensReadResult = core::BasicResult<ValueT, AccessErrorCode>;
 
     template<typename ValueT>
     [[nodiscard]] PropertyLensReadResult<ValueT> propertyLensReadOk(ValueT value) {
-        return PropertyLensReadResult<ValueT>{.status = core::success<AccessErrorCode>(), .value = std::move(value)};
+        return std::move(value);
     }
 
     template<typename ValueT>
     [[nodiscard]] PropertyLensReadResult<ValueT> propertyLensReadFail(AccessErrorCode code, std::string message) {
-        return PropertyLensReadResult<ValueT>{.status = core::fail(code, std::move(message)), .value = ValueT{}};
+        return core::fail(code, std::move(message));
     }
 
     template<typename ValueT>
@@ -66,7 +63,7 @@ namespace delta::grfx::schema {
             return LensT::read(owner.*MemberPtr);
         }
 
-        [[nodiscard]] static SchemaOperationResult write(Owner &owner, Value const &value) {
+        [[nodiscard]] static SchemaOperationOutcome write(Owner &owner, Value const &value) {
             return LensT::write(owner.*MemberPtr, value);
         }
     };
@@ -82,13 +79,13 @@ namespace delta::grfx::schema {
             return LensT::read(owner);
         }
 
-        [[nodiscard]] static SchemaOperationResult write(Owner &owner, Value const &value) {
+        [[nodiscard]] static SchemaOperationOutcome write(Owner &owner, Value const &value) {
             return LensT::write(owner, value);
         }
     };
 
     template<typename BindingT>
-    [[nodiscard]] SchemaOperationResult readLensProperty(
+    [[nodiscard]] SchemaOperationOutcome readLensProperty(
         PropertyAccessContext const &context,
         PropertyValue               &out_value
     ) {
@@ -98,16 +95,16 @@ namespace delta::grfx::schema {
         }
 
         PropertyLensReadResult<typename BindingT::Value> const result = BindingT::read(*object);
-        if (!core::ok(result.status)) {
-            return operation(result.status);
+        if (!core::ok(result)) {
+            return operation(core::fail(result.error()));
         }
 
-        out_value = PropertyValueCodec<typename BindingT::Value>::encode(result.value);
+        out_value = PropertyValueCodec<typename BindingT::Value>::encode(*result);
         return operationOk();
     }
 
     template<typename BindingT>
-    [[nodiscard]] SchemaOperationResult writeLensProperty(
+    [[nodiscard]] SchemaOperationOutcome writeLensProperty(
         PropertyAccessContext &context,
         PropertyValue const   &value
     ) {

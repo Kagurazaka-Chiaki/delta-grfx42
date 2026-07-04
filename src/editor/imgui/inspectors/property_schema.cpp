@@ -1,6 +1,6 @@
 #include "editor/imgui/inspectors/property_schema.hpp"
 
-#include "editor/imgui/asset_drag_payload.hpp"
+#include "editor/imgui/drag_drop/asset_drag_payload.hpp"
 
 #include <array>
 #include <optional>

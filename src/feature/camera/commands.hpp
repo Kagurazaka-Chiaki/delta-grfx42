@@ -6,6 +6,7 @@
 #include "command/property/property.hpp"
 #include "command/property/set_property.hpp"
 #include "command/scene/component_property_command.hpp"
+#include "math/vector.hpp"
 #include "scene/component/registry.hpp"
 #include "scene/entity.hpp"
 #include "scene/validation.hpp"
@@ -55,7 +56,8 @@ namespace delta::grfx::command {
             scene::SceneComponentRegistry const &scene_registry,
             scene::EntityId                      target_entity,
             camera::Camera                       before_camera,
-            SelectionState                       before_selection
+            SelectionState                       before_selection,
+            math::Vec3                           world_up
         );
 
         [[nodiscard]] std::string_view        name() const noexcept override;

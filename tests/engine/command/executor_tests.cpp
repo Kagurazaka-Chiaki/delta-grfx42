@@ -20,7 +20,7 @@ namespace delta::grfx::command {
             SelectionState        selection;
             SceneCommandExecutor  executor;
 
-            SceneCommandResult const execute_result = executor.executeCommand(
+            SceneCommandOutcome const execute_result = executor.executeCommand(
                 world,
                 selection,
                 std::make_unique<ReparentEntityCommand>(
@@ -34,12 +34,12 @@ namespace delta::grfx::command {
             CHECK(scene::parentOf(world, child) == parent);
             CHECK(executor.canUndo());
 
-            SceneCommandResult const undo_result = executor.undo(world, selection);
+            SceneCommandOutcome const undo_result = executor.undo(world, selection);
             CHECK(hasFlag(undo_result.flags, CommandChangeFlags::Hierarchy));
             CHECK_FALSE(scene::parentOf(world, child).has_value());
             CHECK(executor.canRedo());
 
-            SceneCommandResult const redo_result = executor.redo(world, selection);
+            SceneCommandOutcome const redo_result = executor.redo(world, selection);
             CHECK(hasFlag(redo_result.flags, CommandChangeFlags::Hierarchy));
             CHECK(scene::parentOf(world, child) == parent);
         }
@@ -50,7 +50,7 @@ namespace delta::grfx::command {
             SelectionState        selection;
             SceneCommandExecutor  executor;
 
-            SceneCommandResult const execute_result = executor.executeCommand(
+            SceneCommandOutcome const execute_result = executor.executeCommand(
                 world,
                 selection,
                 std::make_unique<ReparentEntityCommand>(

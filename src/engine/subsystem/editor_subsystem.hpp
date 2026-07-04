@@ -4,7 +4,7 @@
 #include "core/result.hpp"
 #include "editor/editor_frame_stats.hpp"
 #include "editor/editor_layer_config.hpp"
-#include "editor/imgui/imgui_editor_layer.hpp"
+#include "editor/imgui/host/imgui_editor_layer.hpp"
 #include "engine/subsystem.hpp"
 #include "ui/imgui_layer.hpp"
 

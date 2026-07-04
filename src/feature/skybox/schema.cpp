@@ -29,7 +29,7 @@ namespace delta::grfx::feature {
                 );
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(scene::SkyboxComponent &component, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(scene::SkyboxComponent &component, Value const &value) {
                 scene::SkyboxComponent const before = component;
                 component.faces.right =
                     asset::texture::assetTextureAssetRef(value.uri, asset::AssetId{value.id}, component.faces.right.v_origin);
@@ -47,7 +47,7 @@ namespace delta::grfx::feature {
                 );
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(scene::SkyboxComponent &component, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(scene::SkyboxComponent &component, Value const &value) {
                 scene::SkyboxComponent const before = component;
                 component.faces.left =
                     asset::texture::assetTextureAssetRef(value.uri, asset::AssetId{value.id}, component.faces.left.v_origin);
@@ -65,7 +65,7 @@ namespace delta::grfx::feature {
                 );
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(scene::SkyboxComponent &component, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(scene::SkyboxComponent &component, Value const &value) {
                 scene::SkyboxComponent const before = component;
                 component.faces.top =
                     asset::texture::assetTextureAssetRef(value.uri, asset::AssetId{value.id}, component.faces.top.v_origin);
@@ -83,7 +83,7 @@ namespace delta::grfx::feature {
                 );
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(scene::SkyboxComponent &component, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(scene::SkyboxComponent &component, Value const &value) {
                 scene::SkyboxComponent const before = component;
                 component.faces.bottom              = asset::texture::assetTextureAssetRef(
                     value.uri,
@@ -104,7 +104,7 @@ namespace delta::grfx::feature {
                 );
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(scene::SkyboxComponent &component, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(scene::SkyboxComponent &component, Value const &value) {
                 scene::SkyboxComponent const before = component;
                 component.faces.front =
                     asset::texture::assetTextureAssetRef(value.uri, asset::AssetId{value.id}, component.faces.front.v_origin);
@@ -122,7 +122,7 @@ namespace delta::grfx::feature {
                 );
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(scene::SkyboxComponent &component, Value const &value) {
+            [[nodiscard]] static schema::SchemaOperationOutcome write(scene::SkyboxComponent &component, Value const &value) {
                 scene::SkyboxComponent const before = component;
                 component.faces.back =
                     asset::texture::assetTextureAssetRef(value.uri, asset::AssetId{value.id}, component.faces.back.v_origin);

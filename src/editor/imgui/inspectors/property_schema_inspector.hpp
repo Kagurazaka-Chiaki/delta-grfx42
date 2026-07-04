@@ -26,7 +26,7 @@ namespace delta::grfx::editor::imgui {
     // 交给 edit controller、绘制 custom sections。具体控件绘制和持久化写入都不在这里实现。
     class PropertySchemaInspector {
       public:
-        [[nodiscard]] EditorComponentEditResult draw(
+        [[nodiscard]] EditorComponentEditReport draw(
             schema::SchemaRegistry const        &registry,
             scene::SceneComponentRegistry const &scene_registry,
             scene::World                        &world,

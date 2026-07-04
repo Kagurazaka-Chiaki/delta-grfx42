@@ -15,7 +15,7 @@
 
 namespace delta::grfx::headless {
 
-    struct HeadlessCommandResult {
+    struct HeadlessCommandReport {
         core::Status                status;
         std::vector<std::string>    stdout_lines;
         command::CommandChangeFlags flags = command::CommandChangeFlags::None;
@@ -31,14 +31,15 @@ namespace delta::grfx::headless {
         [[nodiscard]] core::Status loadScene(std::filesystem::path const &path);
         [[nodiscard]] core::Status saveScene(std::filesystem::path const &path);
 
-        [[nodiscard]] HeadlessCommandResult sceneTree() const;
-        [[nodiscard]] HeadlessCommandResult select(std::string_view entity_ref);
-        [[nodiscard]] HeadlessCommandResult reparent(
+        [[nodiscard]] HeadlessCommandReport sceneTree() const;
+        [[nodiscard]] HeadlessCommandReport select(std::string_view entity_ref);
+        [[nodiscard]] HeadlessCommandReport reparent(
             std::string_view    child_ref,
             std::string_view    parent_ref,
             scene::ReparentMode mode
         );
-        [[nodiscard]] HeadlessCommandResult execute(command::text::SceneCommandRequest const &request);
+        [[nodiscard]] HeadlessCommandReport resetCamera(std::string_view entity_ref);
+        [[nodiscard]] HeadlessCommandReport execute(command::text::SceneCommandRequest const &request);
 
         [[nodiscard]] bool dirty() const noexcept;
 

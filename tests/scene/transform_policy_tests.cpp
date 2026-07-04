@@ -35,7 +35,7 @@ namespace delta::grfx::scene {
                 .scale       = {2.0F,  3.0F, 4.0F},
             };
 
-            std::optional<TransformDecomposeResult> const result =
+            std::optional<TransformDecomposeReport> const result =
                 tryDecomposeSceneTransform(source.localToWorldMatrix());
 
             CHECK(result.has_value());
@@ -51,7 +51,7 @@ namespace delta::grfx::scene {
         }
 
         TEST_CASE("scene transform policy rejects shear without projection") {
-            std::optional<TransformDecomposeResult> const result = tryDecomposeSceneTransform(makeShearMatrix(0.1F));
+            std::optional<TransformDecomposeReport> const result = tryDecomposeSceneTransform(makeShearMatrix(0.1F));
 
             CHECK_FALSE(result.has_value());
         }
@@ -62,7 +62,7 @@ namespace delta::grfx::scene {
             options.shear_tolerance          = 1.0F;
             options.reconstruction_tolerance = 1.0F;
 
-            std::optional<TransformDecomposeResult> const loose = tryDecomposeSceneTransform(makeShearMatrix(0.1F), options);
+            std::optional<TransformDecomposeReport> const loose = tryDecomposeSceneTransform(makeShearMatrix(0.1F), options);
 
             CHECK(loose.has_value());
             if (!loose.has_value()) {
@@ -75,7 +75,7 @@ namespace delta::grfx::scene {
             options.shear_tolerance          = loose->shear_error * 0.5F;
             options.reconstruction_tolerance = loose->reconstruction_error * 0.5F;
 
-            std::optional<TransformDecomposeResult> const tight = tryDecomposeSceneTransform(makeShearMatrix(0.1F), options);
+            std::optional<TransformDecomposeReport> const tight = tryDecomposeSceneTransform(makeShearMatrix(0.1F), options);
 
             CHECK_FALSE(tight.has_value());
         }
@@ -84,7 +84,7 @@ namespace delta::grfx::scene {
             math::Mat4x4 non_affine = math::Mat4x4::identity();
             non_affine(3, 0)        = 0.25F;
 
-            std::optional<TransformDecomposeResult> const result = tryDecomposeSceneTransform(non_affine);
+            std::optional<TransformDecomposeReport> const result = tryDecomposeSceneTransform(non_affine);
 
             CHECK_FALSE(result.has_value());
         }

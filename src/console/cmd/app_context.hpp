@@ -4,6 +4,7 @@
 #include "core/result.hpp"
 #include "engine/application.hpp"
 #include "render/core/debug_options.hpp"
+#include "render/debug/debug_texture_view_request.hpp"
 #include "shader/source.hpp"
 
 #include <filesystem>
@@ -20,25 +21,26 @@ namespace delta::grfx::console {
     inline constexpr std::string_view kRenderShotTarget = "RenderShot";
 
     struct AppCommandOptions {
-        int                                           width       = 1280;
-        int                                           height      = 720;
-        int                                           frames      = 3;
-        bool                                          present     = false;
-        std::filesystem::path                         output_path = "build/goal/frame.png";
-        std::filesystem::path                         capture_output_path;
-        std::filesystem::path                         scene_path;
-        std::filesystem::path                         capture_path;
-        std::string                                   asset_uri;
-        std::string                                   environment_uri;
-        std::optional<persist::capture::CaptureAsset> capture_asset;
-        shader::ShaderToolchain                       shader_toolchain = shader::ShaderToolchain::Glsl;
-        render::RenderDebugOptions                    debug;
-        render::RenderOverlayOptions                  overlays{};
+        int                                            width       = 1280;
+        int                                            height      = 720;
+        int                                            frames      = 3;
+        bool                                           present     = false;
+        std::filesystem::path                          output_path = "build/goal/frame.png";
+        std::filesystem::path                          capture_output_path;
+        std::filesystem::path                          scene_path;
+        std::filesystem::path                          capture_path;
+        std::string                                    asset_uri;
+        std::string                                    environment_uri;
+        std::optional<persist::capture::CaptureAsset>  capture_asset;
+        shader::ShaderToolchain                        shader_toolchain = shader::ShaderToolchain::Glsl;
+        render::RenderDebugOptions                     debug;
+        render::RenderOverlayOptions                   overlays{};
+        std::optional<render::DebugTextureViewRequest> debug_texture_view_request;
 
         AppCommandOptions();
     };
 
-    [[nodiscard]] CommandResult parseAppOptions(
+    [[nodiscard]] CommandReport parseAppOptions(
         CommandInvocation const &invocation,
         AppCommandOptions       &options,
         bool                     include_render_shot_paths

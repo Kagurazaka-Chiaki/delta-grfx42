@@ -62,14 +62,12 @@ set(DELTA_GRFX_ENGINE_HEADERS
     command/core/registry.hpp
     command/property/set_property.hpp
     command/compose/transaction.hpp
-    camera/projection_edit.hpp
-    camera/framing.hpp
-    camera/reflection.hpp
     console/cmd/app_context.hpp
     console/cmd/app_run.hpp
     console/cmd/application.hpp
     console/cmd/asset_inspect.hpp
     console/cmd/asset_inspect_report.hpp
+    console/cmd/camera_reset.hpp
     console/cmd/command_support.hpp
     console/cmd/help.hpp
     console/cmd/render_shot.hpp
@@ -91,22 +89,25 @@ set(DELTA_GRFX_ENGINE_HEADERS
     coordinate/texture.hpp
     coordinate/transform.hpp
     editor/editor_frame_stats.hpp
-    editor/console/session.hpp
+    console/adapter/editor/session.hpp
     editor/editor_command_host.hpp
     editor/editor_layer_config.hpp
     editor/editor_selection.hpp
+    editor/editor_state.hpp
     engine/subsystem/editor_subsystem.hpp
-    editor/imgui/asset_drag_payload.hpp
-    editor/imgui/console_panel.hpp
+    editor/imgui/drag_drop/asset_drag_payload.hpp
+    editor/imgui/panels/console_panel.hpp
     editor/imgui/content_browser/content_browser.hpp
     editor/imgui/content_browser/content_browser_types.hpp
-    editor/imgui/content_panel.hpp
-    editor/imgui/debug_panel.hpp
-    editor/imgui/editor_dockspace.hpp
-    editor/imgui/editor_shortcuts.hpp
-    editor/imgui/editor_status_bar.hpp
-    editor/imgui/hierarchy_panel.hpp
-    editor/imgui/imgui_editor_layer.hpp
+    editor/imgui/panels/content_panel.hpp
+    editor/imgui/panels/debug_panel.hpp
+    editor/imgui/host/editor_dockspace.hpp
+    editor/imgui/host/editor_interaction_controller.hpp
+    editor/imgui/host/editor_shell.hpp
+    editor/imgui/host/editor_shortcuts.hpp
+    editor/imgui/host/editor_status_bar.hpp
+    editor/imgui/panels/hierarchy_panel.hpp
+    editor/imgui/host/imgui_editor_layer.hpp
     editor/imgui/inspectors/component_inspector_presentation.hpp
     editor/imgui/inspectors/material_inspector.hpp
     editor/imgui/inspectors/property_binding_resolver.hpp
@@ -118,15 +119,14 @@ set(DELTA_GRFX_ENGINE_HEADERS
     editor/imgui/inspectors/property_schema_inspector_access.hpp
     editor/imgui/inspectors/property_schema_inspector_result.hpp
     editor/imgui/inspectors/property_schema_sections.hpp
-    editor/imgui/inspector_panel.hpp
-    editor/imgui/view_family_panel.hpp
-    editor/imgui/viewport_panel.hpp
-    editor/imgui/widgets/camera_inspector.hpp
+    editor/imgui/panels/inspector_panel.hpp
+    editor/imgui/panels/scene_view_panel.hpp
+    editor/imgui/panels/view_family_panel.hpp
     editor/imgui/widgets/property_grid.hpp
     editor/imgui/widgets/viewport_header.hpp
     editor/viewport/camera_controller.hpp
     editor/viewport/viewport_context.hpp
-    editor/viewport/viewport_panel.hpp
+    editor/viewport/scene_view_panel_state.hpp
     editor/viewport/viewport_service.hpp
     editor/viewport/viewport_options.hpp
     engine/application.hpp
@@ -161,17 +161,7 @@ set(DELTA_GRFX_ENGINE_HEADERS
     platform/glfw/glfw_window.hpp
     platform/window.hpp
     engine/subsystem/window_subsystem.hpp
-    rhi/context.hpp
-    rhi/dynamic_vertex_buffer.hpp
-    rhi/format.hpp
-    rhi/graphics_pipeline.hpp
-    rhi/mesh_buffer.hpp
-    rhi/render_target.hpp
-    rhi/resource_set.hpp
-    rhi/texture.hpp
-    rhi/texture_transform.hpp
-    rhi/types.hpp
-    rhi/uniform_buffer.hpp
+    render/core/debug_option_codec.hpp
     render/core/debug_options.hpp
     render/core/frame_id.hpp
     render/core/prepared_render_frame.hpp
@@ -189,6 +179,7 @@ set(DELTA_GRFX_ENGINE_HEADERS
     render/draw/debug_line_draw.hpp
     render/debug/palette.hpp
     render/draw/debug_texture_view_draw.hpp
+    render/draw/tone_map_draw.hpp
     render/extract/render_extraction.hpp
     render/extract/render_submission_builder.hpp
     render/item/light_item.hpp
@@ -262,6 +253,7 @@ set(DELTA_GRFX_ENGINE_HEADERS
     scene/reflection.hpp
     scene/schema_world_adapter.hpp
     scene/tree_format.hpp
+    scene/world_settings.hpp
     schema/error.hpp
     schema/action.hpp
     schema/component.hpp

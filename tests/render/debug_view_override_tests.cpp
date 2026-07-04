@@ -14,8 +14,9 @@ namespace delta::grfx::render {
             projection(1, 1)        = 3.0F;
             return RenderView{
                 {
-                 .view       = view,
-                 .projection = projection,
+                 .view            = view,
+                 .projection      = projection,
+                 .camera_position = {1.0F, 2.0F, 3.0F},
                  }
             };
         }
@@ -31,6 +32,7 @@ namespace delta::grfx::render {
 
             CHECK(result.view() == source.view());
             CHECK(result.projection() == source.projection());
+            CHECK(result.cameraPosition() == source.cameraPosition());
         }
 
         TEST_CASE("debug view override applies fixed translate view") {

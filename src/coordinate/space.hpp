@@ -6,6 +6,9 @@
 #include "math/vector.hpp"
 #include "math/vector/vec3_ops.hpp"
 
+#include <optional>
+#include <string_view>
+
 namespace delta::grfx::coordinate {
 
     [[nodiscard]] constexpr math::Scalar signValue(math::Sign sign) noexcept {
@@ -159,6 +162,14 @@ namespace delta::grfx::coordinate {
         return {};
     }
 
+    [[nodiscard]] constexpr math::Vec3 worldUp(WorldSpaceConvention convention) noexcept {
+        return axisDirectionVector(convention.kUpAxis);
+    }
+
+    [[nodiscard]] constexpr math::Vec3 defaultWorldUp() noexcept {
+        return worldUp(worldSpaceConvention(WorldSpaceId::DefaultWorld));
+    }
+
     [[nodiscard]] constexpr char const *worldSpaceName(WorldSpaceId space) noexcept {
         switch (space) {
             case WorldSpaceId::DefaultWorld:
@@ -178,6 +189,31 @@ namespace delta::grfx::coordinate {
         }
 
         return "unknown";
+    }
+
+    [[nodiscard]] constexpr std::optional<WorldSpaceId> parseWorldSpaceId(std::string_view name) noexcept {
+        if (name == "default_world" || name == "default") {
+            return WorldSpaceId::DefaultWorld;
+        }
+        if (name == "gltf_world" || name == "gltf") {
+            return WorldSpaceId::GltfWorld;
+        }
+        if (name == "obj_y_up_world" || name == "obj_y_up") {
+            return WorldSpaceId::ObjYUpWorld;
+        }
+        if (name == "blender_world" || name == "blender") {
+            return WorldSpaceId::BlenderWorld;
+        }
+        if (name == "unreal_world" || name == "unreal") {
+            return WorldSpaceId::UnrealWorld;
+        }
+        if (name == "unity_world" || name == "unity") {
+            return WorldSpaceId::UnityWorld;
+        }
+        if (name == "godot_world" || name == "godot" || name == "opengl_world" || name == "opengl") {
+            return WorldSpaceId::GodotWorld;
+        }
+        return std::nullopt;
     }
 
     [[nodiscard]] constexpr math::Vec3 rightDirectionVector(WorldSpaceConvention convention) noexcept {

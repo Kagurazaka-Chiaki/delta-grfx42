@@ -30,7 +30,7 @@ namespace delta::grfx::feature {
                 return schema::propertyLensReadOk(Value{mesh.canonical_uri, mesh.asset_id.value});
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(
+            [[nodiscard]] static schema::SchemaOperationOutcome write(
                 asset::mesh::StaticMeshAssetRef &mesh,
                 Value const                     &value
             ) {
@@ -50,7 +50,7 @@ namespace delta::grfx::feature {
                 return schema::propertyLensReadOk(Value{material.canonical_uri, material.asset_id.value});
             }
 
-            [[nodiscard]] static schema::SchemaOperationResult write(
+            [[nodiscard]] static schema::SchemaOperationOutcome write(
                 asset::material::MaterialAssetRef &material,
                 Value const                       &value
             ) {

@@ -21,7 +21,7 @@ namespace delta::grfx::console {
                 .max_positional_args = 0,
             },
             [&kernel](CommandInvocation const &) {
-                CommandResult result;
+                CommandReport result;
                 result.stdout_lines.push_back("Commands:");
                 for (CommandSpec const &spec: kernel.commands()) {
                     std::string line = "  " + spec.name;
@@ -57,7 +57,7 @@ namespace delta::grfx::console {
                 .max_positional_args = 0,
             },
             [](CommandInvocation const &) {
-                CommandResult result;
+                CommandReport result;
                 result.artifacts["console.clear"] = "true";
                 result.error_category             = "ok";
                 return result;

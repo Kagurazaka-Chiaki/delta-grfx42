@@ -9,6 +9,7 @@
 #include "asset/model/model_product.hpp"
 #include "asset/texture/texture_asset.hpp"
 #include "camera/framing.hpp"
+#include "camera/projection.hpp"
 #include "core/logger.hpp"
 #include "core/result.hpp"
 #include "engine/application.hpp"
@@ -118,7 +119,9 @@ namespace delta::grfx {
 
             camera::Camera current_camera = scene::camera(app.world(), camera_entity);
             if (std::isfinite(preview_aspect_ratio) && preview_aspect_ratio > 0.0F) {
-                current_camera.setAspectRatio(preview_aspect_ratio);
+                camera::Projection projection = current_camera.projection();
+                camera::setAspectRatio(projection, preview_aspect_ratio);
+                current_camera.setProjection(projection);
             }
 
             camera::CameraFrameBounds const frame_bounds{
@@ -128,7 +131,7 @@ namespace delta::grfx {
             math::Vec3 const center = camera::frameBoundsCenter(frame_bounds);
 
             math::Vec3 const forward = {0.0F, 0.0F, -1.0F};
-            math::Vec3 const up      = {0.0F, 1.0F, 0.0F};
+            math::Vec3 const up      = app.world().settings().world_up;
 
             std::optional<math::Scalar> const distance =
                 camera::cameraFrameDistanceForBounds(frame_bounds, current_camera, center, forward, up);
@@ -154,8 +157,10 @@ namespace delta::grfx {
                 math::maximum(math::Scalar{0.001F}, *distance - depth_extent - safe_radius * math::Scalar{0.5F});
             math::Scalar const far_plane =
                 math::maximum(near_plane + math::Scalar{0.1F}, *distance + depth_extent + safe_radius * math::Scalar{2.0F});
-            current_camera.setNearPlane(near_plane);
-            current_camera.setFarPlane(far_plane);
+            camera::Projection projection = current_camera.projection();
+            camera::setNearPlane(projection, near_plane);
+            camera::setFarPlane(projection, far_plane);
+            current_camera.setProjection(projection);
             scene::setCamera(app.world(), camera_entity, current_camera);
         }
 

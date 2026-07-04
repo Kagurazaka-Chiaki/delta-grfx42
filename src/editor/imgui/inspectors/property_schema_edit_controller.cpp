@@ -12,7 +12,7 @@
 namespace delta::grfx::editor::imgui {
     namespace {
 
-        struct PreviewWriteResult {
+        struct PreviewWriteOutcome {
             bool ok      = false;
             bool changed = false;
         };
@@ -29,12 +29,12 @@ namespace delta::grfx::editor::imgui {
         }
 
         void setCommittedPropertyEdit(
-            EditorComponentEditResult &result,
+            EditorComponentEditReport &result,
             PropertyHandle const      &handle,
             schema::PropertyValue      before_value,
             schema::PropertyValue      after_value
         ) {
-            result.schema_property_edit = SchemaPropertyEditResult{
+            result.schema_property_edit = SchemaPropertyEditPayload{
                 .component_id = std::string{handle.componentId()},
                 .property_id  = std::string{handle.propertyId()},
                 .before_value = std::move(before_value),
@@ -42,7 +42,7 @@ namespace delta::grfx::editor::imgui {
             };
         }
 
-        [[nodiscard]] PreviewWriteResult writePreview(
+        [[nodiscard]] PreviewWriteOutcome writePreview(
             schema::SchemaRegistry const      &registry,
             scene::ScenePropertyAccessContext &access,
             PropertyEditPayload const         &payload,
@@ -53,8 +53,8 @@ namespace delta::grfx::editor::imgui {
                 return {};
             }
 
-            schema::PropertyAccessContext       property_context = access.propertyContext();
-            schema::SchemaOperationResult const write_result     = registry.writeProperty(
+            schema::PropertyAccessContext        property_context = access.propertyContext();
+            schema::SchemaOperationOutcome const write_result     = registry.writeProperty(
                 payload.component_id,
                 payload.property_id,
                 property_context,
@@ -66,7 +66,7 @@ namespace delta::grfx::editor::imgui {
             if (!core::ok(access.commit(world))) {
                 return {};
             }
-            return PreviewWriteResult{.ok = true, .changed = write_result.changed};
+            return PreviewWriteOutcome{.ok = true, .changed = write_result.changed};
         }
 
     } // namespace
@@ -78,7 +78,7 @@ namespace delta::grfx::editor::imgui {
         PropertyInteraction const         &interaction,
         scene::World                      &world,
         scene::EntityId                    entity,
-        EditorComponentEditResult         &result
+        EditorComponentEditReport         &result
     ) {
         if (!interaction.handled || handle.readonly()) {
             return;
@@ -115,7 +115,7 @@ namespace delta::grfx::editor::imgui {
                     (void) commitLive(registry, access, handle, world, interaction.edited_value, result);
                 }
                 if (interaction.deactivated_after_edit) {
-                    finishEdit(handle, entity, result);
+                    finishEdit(registry, access, handle, world, entity, result);
                 }
                 return;
             case EditorPropertyCommitMode::ActionCommit:
@@ -148,9 +148,12 @@ namespace delta::grfx::editor::imgui {
     }
 
     void EditorPropertyEditController::finishEdit(
-        PropertyHandle const      &handle,
-        scene::EntityId            entity,
-        EditorComponentEditResult &result
+        schema::SchemaRegistry const      &registry,
+        scene::ScenePropertyAccessContext &access,
+        PropertyHandle const              &handle,
+        scene::World                      &world,
+        scene::EntityId                    entity,
+        EditorComponentEditReport         &result
     ) {
         if (!isEditing(edit_entity_, edit_component_id_, edit_property_id_, entity, handle) || !edit_start_value_.has_value()) {
             return;
@@ -158,6 +161,7 @@ namespace delta::grfx::editor::imgui {
 
         schema::PropertyValue after_value;
         if (core::ok(handle.read(after_value).status) && *edit_start_value_ != after_value) {
+            (void) writePreview(registry, access, handle.makeEditPayload(*edit_start_value_), world);
             setCommittedPropertyEdit(result, handle, *edit_start_value_, std::move(after_value));
             result.changed = true;
         }
@@ -170,13 +174,13 @@ namespace delta::grfx::editor::imgui {
         PropertyHandle const              &handle,
         scene::World                      &world,
         schema::PropertyValue const       &edited_value,
-        EditorComponentEditResult         &result
+        EditorComponentEditReport         &result
     ) {
         schema::PropertyValue actual_before;
         if (!core::ok(handle.read(actual_before).status)) {
             actual_before = edited_value;
         }
-        PreviewWriteResult const write_result =
+        PreviewWriteOutcome const write_result =
             writePreview(registry, access, handle.makeEditPayload(edited_value), world);
         if (!write_result.ok) {
             return false;
@@ -184,6 +188,7 @@ namespace delta::grfx::editor::imgui {
 
         schema::PropertyValue after_value;
         if (core::ok(handle.read(after_value).status) && actual_before != after_value) {
+            (void) writePreview(registry, access, handle.makeEditPayload(actual_before), world);
             setCommittedPropertyEdit(result, handle, std::move(actual_before), std::move(after_value));
             result.changed = true;
         }
@@ -196,9 +201,9 @@ namespace delta::grfx::editor::imgui {
         PropertyHandle const              &handle,
         scene::World                      &world,
         schema::PropertyValue const       &edited_value,
-        EditorComponentEditResult         &result
+        EditorComponentEditReport         &result
     ) {
-        PreviewWriteResult const write_result =
+        PreviewWriteOutcome const write_result =
             writePreview(registry, access, handle.makeEditPayload(edited_value), world);
         if (!write_result.ok) {
             return false;

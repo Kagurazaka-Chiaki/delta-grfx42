@@ -7,7 +7,6 @@
 #include "rhi/resource_set.hpp"
 #include "rhi/texture.hpp"
 #include "rhi/uniform_buffer.hpp"
-#include "shader/binding_layout.hpp"
 
 #include <glad/glad.h>
 
@@ -115,22 +114,22 @@ namespace delta::grfx::rhi {
             return GL_CCW;
         }
 
-        [[nodiscard]] shader::OpenGLUniformBlockBinding const *findUniformBlockBinding(
-            shader::OpenGLShaderBindingMap const &binding_map,
-            std::string_view                      resource_name
+        [[nodiscard]] OpenGLUniformBlockBinding const *findUniformBlockBinding(
+            OpenGLShaderBindingMap const &binding_map,
+            std::string_view              resource_name
         ) noexcept {
-            return shader::findOpenGLUniformBlock(binding_map, resource_name);
+            return findOpenGLUniformBlock(binding_map, resource_name);
         }
 
-        [[nodiscard]] shader::OpenGLSampledTextureBinding const *findSampledTextureBinding(
-            shader::OpenGLShaderBindingMap const &binding_map,
-            std::string_view                      resource_name
+        [[nodiscard]] OpenGLSampledTextureBinding const *findSampledTextureBinding(
+            OpenGLShaderBindingMap const &binding_map,
+            std::string_view              resource_name
         ) noexcept {
-            return shader::findOpenGLSampledTexture(binding_map, resource_name);
+            return findOpenGLSampledTexture(binding_map, resource_name);
         }
 
-        core::Status applyBindingMap(core::u32 program, shader::OpenGLShaderBindingMap const &binding_map) {
-            core::Status const binding_map_status = shader::validateOpenGLShaderBindingMap(binding_map);
+        core::Status applyBindingMap(core::u32 program, OpenGLShaderBindingMap const &binding_map) {
+            core::Status const binding_map_status = validateOpenGLShaderBindingMap(binding_map);
             if (!core::ok(binding_map_status)) {
                 return core::fail(binding_map_status.error());
             }
@@ -139,7 +138,7 @@ namespace delta::grfx::rhi {
             glGetIntegerv(GL_CURRENT_PROGRAM, &previous_program);
             glUseProgram(program);
 
-            for (shader::OpenGLUniformBlockBinding const &binding: binding_map.uniform_blocks) {
+            for (OpenGLUniformBlockBinding const &binding: binding_map.uniform_blocks) {
                 GLuint const block_index = glGetUniformBlockIndex(program, binding.glsl_name.c_str());
                 if (block_index == GL_INVALID_INDEX) {
                     glUseProgram(static_cast<GLuint>(previous_program));
@@ -151,7 +150,7 @@ namespace delta::grfx::rhi {
                 glUniformBlockBinding(program, block_index, binding.binding_slot);
             }
 
-            for (shader::OpenGLSampledTextureBinding const &binding: binding_map.sampled_textures) {
+            for (OpenGLSampledTextureBinding const &binding: binding_map.sampled_textures) {
                 GLint const location = glGetUniformLocation(program, binding.glsl_name.c_str());
                 if (location < 0) {
                     glUseProgram(static_cast<GLuint>(previous_program));
@@ -210,7 +209,7 @@ namespace delta::grfx::rhi {
         topology_     = desc.topology;
         depth_state_  = desc.depth_state;
         raster_state_ = desc.raster_state;
-        binding_map_  = desc.opengl_binding_map != nullptr ? *desc.opengl_binding_map : shader::OpenGLShaderBindingMap{};
+        binding_map_  = desc.opengl_binding_map != nullptr ? *desc.opengl_binding_map : OpenGLShaderBindingMap{};
 
         if (desc.opengl_binding_map != nullptr) {
             core::Status const binding_status = applyBindingMap(program_, binding_map_);
@@ -364,7 +363,7 @@ namespace delta::grfx::rhi {
             if (binding.buffer == nullptr) {
                 continue;
             }
-            shader::OpenGLUniformBlockBinding const *opengl_binding =
+            OpenGLUniformBlockBinding const *opengl_binding =
                 findUniformBlockBinding(binding_map_, binding.resource_name);
             if (opengl_binding == nullptr) {
                 continue;
@@ -376,7 +375,7 @@ namespace delta::grfx::rhi {
             if (binding.texture == nullptr && binding.texture_view == nullptr) {
                 continue;
             }
-            shader::OpenGLSampledTextureBinding const *opengl_binding =
+            OpenGLSampledTextureBinding const *opengl_binding =
                 findSampledTextureBinding(binding_map_, binding.resource_name);
             if (opengl_binding == nullptr) {
                 continue;
@@ -392,7 +391,7 @@ namespace delta::grfx::rhi {
             if (binding.texture == nullptr && binding.texture_view == nullptr) {
                 continue;
             }
-            shader::OpenGLSampledTextureBinding const *opengl_binding =
+            OpenGLSampledTextureBinding const *opengl_binding =
                 findSampledTextureBinding(binding_map_, binding.resource_name);
             if (opengl_binding == nullptr) {
                 continue;

@@ -13,6 +13,7 @@
 #include <string>
 #include <system_error>
 
+#include "coordinate/space.hpp"
 #include "feature/static_mesh/component.hpp"
 #include "io/json.hpp"
 #include "persist/scene/scene_file.hpp"
@@ -93,6 +94,25 @@ namespace delta::grfx::persist::scene {
             CHECK(world.hasComponent<TransformComponent>(entity));
             CHECK(world.component<TransformComponent>(entity).translation == math::Vec3{1.0F, 2.0F, 3.0F});
             CHECK(world.component<TransformComponent>(entity).scale == math::Vec3{2.0F, 2.0F, 2.0F});
+        }
+
+        TEST_CASE("loadSceneFile applies scene world settings") {
+            std::filesystem::path const path = testFile("delta_grfx_world_settings_scene.scene.json");
+            writeText(path, R"({
+  "format": "delta-grfx.scene",
+  "version": 1,
+  "settings": {
+    "world": "opengl"
+  },
+  "entities": []
+})");
+
+            grfx::scene::World world;
+            core::Status const status = loadSceneFile(world, path);
+
+            CHECK(core::ok(status));
+            CHECK(world.settings().world == coordinate::WorldSpaceId::GodotWorld);
+            CHECK(world.settings().world_up == math::Vec3{0.0F, 1.0F, 0.0F});
         }
 
         TEST_CASE("loadSceneFile accepts object entity guid wire form") {
@@ -326,7 +346,12 @@ namespace delta::grfx::persist::scene {
                 return;
             }
             io::json::Value const &saved_root = saved_json->value();
-            auto const             entities   = saved_root.find("entities");
+            auto const             settings   = saved_root.find("settings");
+            CHECK(settings != saved_root.end());
+            if (settings != saved_root.end() && settings->is_object()) {
+                CHECK(settings->value("world", "") == "default_world");
+            }
+            auto const entities = saved_root.find("entities");
             CHECK(entities != saved_root.end());
             if (entities == saved_root.end() || !entities->is_array() || entities->empty()) {
                 return;

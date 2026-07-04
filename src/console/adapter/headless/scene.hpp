@@ -20,14 +20,15 @@ namespace delta::grfx::console {
         [[nodiscard]] core::Status loadScene(std::filesystem::path const &path);
         [[nodiscard]] core::Status saveScene(std::filesystem::path const &path);
 
-        [[nodiscard]] CommandResult sceneTree() const;
-        [[nodiscard]] CommandResult select(std::string_view entity_ref);
-        [[nodiscard]] CommandResult reparent(
+        [[nodiscard]] CommandReport sceneTree() const;
+        [[nodiscard]] CommandReport select(std::string_view entity_ref);
+        [[nodiscard]] CommandReport reparent(
             std::string_view    child_ref,
             std::string_view    parent_ref,
             scene::ReparentMode mode
         );
-        [[nodiscard]] CommandResult execute(command::text::SceneCommandRequest const &request);
+        [[nodiscard]] CommandReport resetCamera(std::string_view entity_ref);
+        [[nodiscard]] CommandReport execute(command::text::SceneCommandRequest const &request);
 
         [[nodiscard]] bool dirty() const noexcept;
 

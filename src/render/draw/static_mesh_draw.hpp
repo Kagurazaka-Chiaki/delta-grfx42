@@ -57,6 +57,7 @@ namespace delta::grfx::render {
             RenderView const                     &view,
             std::span<StaticMeshRenderItem const> render_items,
             std::span<DirectionalLightItem const> directional_lights,
+            std::span<PointLightItem const>       point_lights,
             RenderEnvironment const              &environment,
             PreparedIblEnvironment const         &prepared_ibl,
             StaticMeshDrawResources               resources

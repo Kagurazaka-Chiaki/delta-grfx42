@@ -1,4 +1,4 @@
-#include "editor/imgui/editor_shortcuts.hpp"
+#include "editor/imgui/host/editor_shortcuts.hpp"
 #include "input/input_snapshot.hpp"
 
 #include <doctest/doctest.h>

@@ -64,7 +64,7 @@ namespace delta::grfx::persist::capture {
             CHECK(asset->render_shot.height == 180);
             CHECK(asset->render_shot.frames == 4);
             CHECK(asset->render_shot.output_path.generic_string() == "build/goal/capture.png");
-            CHECK(asset->render_shot.debug.static_mesh_shader == render::StaticMeshShaderVariant::Pbr);
+            CHECK(asset->render_shot.debug.static_mesh_shader == render::StaticMeshShaderVariant::FlatLit);
             CHECK(asset->render_shot.debug.pbr_debug_mode == render::PbrDebugMode::Final);
             CHECK_FALSE(asset->render_shot.overlays.show_world_axes);
             CHECK_FALSE(asset->render_shot.overlays.show_ground_grid);
@@ -81,8 +81,10 @@ namespace delta::grfx::persist::capture {
             CaptureAsset asset;
             asset.scene.entities.push_back(entity);
             render::RenderDebugOptions debug{};
-            debug.static_mesh_shader = render::StaticMeshShaderVariant::Pbr;
+            debug.static_mesh_shader = render::StaticMeshShaderVariant::PbrReference03;
             debug.pbr_debug_mode     = render::PbrDebugMode::SpecularIbl;
+            debug.ibl_backend        = render::IblBackend::Gpu;
+            debug.ibl_update         = render::IblUpdateMode::Force;
             asset.render_shot        = RenderShotRequest{
                 .width       = 640,
                 .height      = 360,
@@ -90,7 +92,7 @@ namespace delta::grfx::persist::capture {
                 .output_path = "build\\goal\\capture_frame.png",
                 .debug       = debug,
             };
-            asset.result = RenderShotResult{
+            asset.result = RenderShotReport{
                 .frame            = 3,
                 .width            = 640,
                 .height           = 360,
@@ -124,8 +126,13 @@ namespace delta::grfx::persist::capture {
             CHECK(loaded->result->viewport_name == "RenderShot");
             CHECK(loaded->result->shader_toolchain == shader::ShaderToolchain::Glsl);
             CHECK(loaded->render_shot.debug.pbr_debug_mode == render::PbrDebugMode::SpecularIbl);
-            CHECK(loaded->result->debug.static_mesh_shader == render::StaticMeshShaderVariant::Pbr);
+            CHECK(loaded->render_shot.debug.static_mesh_shader == render::StaticMeshShaderVariant::PbrReference03);
+            CHECK(loaded->render_shot.debug.ibl_backend == render::IblBackend::Gpu);
+            CHECK(loaded->render_shot.debug.ibl_update == render::IblUpdateMode::Force);
+            CHECK(loaded->result->debug.static_mesh_shader == render::StaticMeshShaderVariant::PbrReference03);
             CHECK(loaded->result->debug.pbr_debug_mode == render::PbrDebugMode::SpecularIbl);
+            CHECK(loaded->result->debug.ibl_backend == render::IblBackend::Gpu);
+            CHECK(loaded->result->debug.ibl_update == render::IblUpdateMode::Force);
             CHECK(loaded->result->overlays.show_world_axes);
             CHECK(loaded->result->overlays.show_ground_grid);
             CHECK(loaded->result->asset == "content://models/Box.glb");
@@ -141,9 +148,17 @@ namespace delta::grfx::persist::capture {
             CHECK(screenshot == "build/goal/capture_frame.png");
             CHECK(reader->value().at("render_shot").find("metadata") == reader->value().at("render_shot").end());
             CHECK(reader->value().at("render_shot").find("debug") != reader->value().at("render_shot").end());
+            CHECK(
+                reader->value().at("render_shot").at("debug").at("static_mesh_shader").get<std::string>() ==
+                "pbr_reference03"
+            );
             CHECK(reader->value().at("render_shot").at("debug").at("pbr_debug").get<std::string>() == "specular_ibl");
+            CHECK(reader->value().at("render_shot").at("debug").at("ibl_backend").get<std::string>() == "gpu");
+            CHECK(reader->value().at("render_shot").at("debug").at("ibl_update").get<std::string>() == "force");
             CHECK(reader->value().at("render_shot").find("overlays") != reader->value().at("render_shot").end());
             CHECK(reader->value().at("result").at("debug").at("pbr_debug").get<std::string>() == "specular_ibl");
+            CHECK(reader->value().at("result").at("debug").at("ibl_backend").get<std::string>() == "gpu");
+            CHECK(reader->value().at("result").at("debug").at("ibl_update").get<std::string>() == "force");
             CHECK(reader->value().at("result").find("overlays") != reader->value().at("result").end());
 
             asset.render_shot.debug.pbr_debug_mode = render::PbrDebugMode::SpecularWeight;
@@ -153,6 +168,8 @@ namespace delta::grfx::persist::capture {
             CHECK(core::ok(loaded_weight));
             if (core::ok(loaded_weight)) {
                 CHECK(loaded_weight->render_shot.debug.pbr_debug_mode == render::PbrDebugMode::SpecularWeight);
+                CHECK(loaded_weight->render_shot.debug.ibl_backend == render::IblBackend::Gpu);
+                CHECK(loaded_weight->render_shot.debug.ibl_update == render::IblUpdateMode::Force);
             }
         }
 

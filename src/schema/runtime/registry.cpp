@@ -105,7 +105,7 @@ namespace delta::grfx::schema {
         return schema::validatePropertyValue(*property, value);
     }
 
-    SchemaOperationResult SchemaRegistry::readProperty(
+    SchemaOperationOutcome SchemaRegistry::readProperty(
         std::string_view             component_id,
         std::string_view             property_id,
         PropertyAccessContext const &context,
@@ -122,7 +122,7 @@ namespace delta::grfx::schema {
         return schema::readProperty(component_schema->type_info, *property, context, out_value);
     }
 
-    SchemaOperationResult SchemaRegistry::writeProperty(
+    SchemaOperationOutcome SchemaRegistry::writeProperty(
         std::string_view       component_id,
         std::string_view       property_id,
         PropertyAccessContext &context,
@@ -139,7 +139,7 @@ namespace delta::grfx::schema {
         return schema::writeProperty(component_schema->type_info, *property, context, value);
     }
 
-    SchemaOperationResult SchemaRegistry::resetProperty(
+    SchemaOperationOutcome SchemaRegistry::resetProperty(
         std::string_view       component_id,
         std::string_view       property_id,
         PropertyAccessContext &context
@@ -155,7 +155,7 @@ namespace delta::grfx::schema {
         return schema::resetProperty(component_schema->type_info, *property, context);
     }
 
-    SchemaOperationResult SchemaRegistry::invokeAction(
+    SchemaOperationOutcome SchemaRegistry::invokeAction(
         std::string_view       component_id,
         std::string_view       action_id,
         PropertyAccessContext &context

@@ -69,7 +69,7 @@ namespace delta::grfx::editor::imgui::test {
     }
 
     template<typename ComponentT>
-    [[nodiscard]] schema_api::SchemaOperationResult readProperty(
+    [[nodiscard]] schema_api::SchemaOperationOutcome readProperty(
         scene::ComponentSchema const     &component_schema,
         schema_api::PropertySchema const &property,
         ComponentT const                 &component,
@@ -88,7 +88,7 @@ namespace delta::grfx::editor::imgui::test {
     }
 
     template<typename ComponentT>
-    [[nodiscard]] schema_api::SchemaOperationResult writeProperty(
+    [[nodiscard]] schema_api::SchemaOperationOutcome writeProperty(
         scene::ComponentSchema const     &component_schema,
         schema_api::PropertySchema const &property,
         ComponentT                       &component,

@@ -13,6 +13,7 @@ namespace delta::grfx::shader {
     enum class ShaderStage {
         Vertex,
         Fragment,
+        Compute,
     };
 
     enum class ShaderLanguage {
@@ -61,6 +62,8 @@ namespace delta::grfx::shader {
                 return "vertex";
             case ShaderStage::Fragment:
                 return "fragment";
+            case ShaderStage::Compute:
+                return "compute";
         }
 
         return "unknown";

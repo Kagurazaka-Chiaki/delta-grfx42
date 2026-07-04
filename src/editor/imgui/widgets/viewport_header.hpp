@@ -14,13 +14,13 @@ namespace delta::grfx::editor::imgui {
         bool                              reset_camera_enabled = true;
     };
 
-    struct ViewportHeaderResult {
+    struct ViewportHeaderReport {
         bool reset_camera_requested = false;
     };
 
     class ViewportHeader {
       public:
-        [[nodiscard]] ViewportHeaderResult draw(ViewportHeaderDesc desc);
+        [[nodiscard]] ViewportHeaderReport draw(ViewportHeaderDesc desc);
     };
 
 } // namespace delta::grfx::editor::imgui

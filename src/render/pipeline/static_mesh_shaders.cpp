@@ -52,7 +52,7 @@ namespace delta::grfx::render {
                     shader::ShaderToolchain::Glsl
                 );
             }
-            if (debug_options.static_mesh_shader == StaticMeshShaderVariant::Pbr) {
+            if (usesPbrStaticMeshResources(debug_options.static_mesh_shader)) {
                 return shader::shaderSourceRef(
                     shader::ShaderStage::Vertex,
                     "shader://static_mesh_pbr.vert.glsl",
@@ -119,6 +119,15 @@ namespace delta::grfx::render {
                     shader::ShaderToolchain::Glsl
                 );
             }
+            if (debug_options.static_mesh_shader == StaticMeshShaderVariant::PbrReference03) {
+                return shader::shaderSourceRef(
+                    shader::ShaderStage::Fragment,
+                    "shader://static_mesh_pbr_reference03.frag.glsl",
+                    shader::ShaderLanguage::Glsl,
+                    "main",
+                    shader::ShaderToolchain::Glsl
+                );
+            }
 
             switch (shader_toolchain) {
                 case shader::ShaderToolchain::Glsl:
@@ -153,7 +162,7 @@ namespace delta::grfx::render {
             if (shader_variant == StaticMeshShaderVariant::FlatLit) {
                 return shader::kPrimitiveOpenGLBindingMap;
             }
-            if (shader_variant == StaticMeshShaderVariant::Pbr) {
+            if (usesPbrStaticMeshResources(shader_variant)) {
                 return shader::kPrimitivePbrOpenGLBindingMap;
             }
 
@@ -176,7 +185,7 @@ namespace delta::grfx::render {
         return {
             .vertex_shader        = staticMeshVertexShaderRef(shader_toolchain, debug_options),
             .fragment_shader      = staticMeshFragmentShaderRef(shader_toolchain, debug_options),
-            .resource_layout      = debug_options.static_mesh_shader == StaticMeshShaderVariant::Pbr
+            .resource_layout      = usesPbrStaticMeshResources(debug_options.static_mesh_shader)
                                       ? shader::kPrimitivePbrShaderResourceLayout
                                       : shader::kPrimitiveShaderResourceLayout,
             .binding_map_override = staticMeshBindingMapFor(shader_toolchain, debug_options.static_mesh_shader),

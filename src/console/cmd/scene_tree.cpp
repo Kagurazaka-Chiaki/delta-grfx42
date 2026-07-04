@@ -16,16 +16,16 @@
 namespace delta::grfx::console {
     namespace {
 
-        [[nodiscard]] CommandResult sceneTreeCommand(CommandInvocation const &invocation) {
+        [[nodiscard]] CommandReport sceneTreeCommand(CommandInvocation const &invocation) {
             CommandInvocation const                                body_invocation = sceneCommandBodyInvocation(invocation, {"scene"});
             core::Result<command::text::SceneCommandRequest> const request =
                 command::text::parseSceneCommand(body_invocation);
             if (!core::ok(request)) {
-                return failureResult(2, request.error().message, "schema");
+                return failureReport(2, request.error().message, "schema");
             }
 
             HeadlessSceneCommandAdapter session;
-            CommandResult               load_result = loadHeadlessSession(invocation, session);
+            CommandReport               load_result = loadHeadlessSession(invocation, session);
             if (!load_result.succeeded()) {
                 return load_result;
             }

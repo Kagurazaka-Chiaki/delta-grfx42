@@ -2,12 +2,11 @@
 #define DELTA_GRFX_CAMERA_RIGS_FREE_LOOK_RIG_HPP
 
 #include "camera/camera.hpp"
-#include "camera/view.hpp"
+#include "camera/rig_context.hpp"
+#include "math/lie.hpp"
 #include "math/scalar.hpp"
 #include "math/vector.hpp"
 #include "math/vector/vec_ops.hpp"
-
-#include <cmath>
 
 namespace delta::grfx::camera {
 
@@ -26,29 +25,28 @@ namespace delta::grfx::camera {
         constexpr FreeLookCameraRig() noexcept = default;
 
         void syncFromCamera(Camera const &camera) noexcept {
-            math::Vec3 const forward =
-                camera.cameraToWorld().transformVector(math::Vec3{0.0F, 0.0F, -1.0F});
-            math::Scalar const horizontal_length = std::sqrt(forward.x * forward.x + forward.y * forward.y);
-            if (math::isNearlyZero(horizontal_length) && math::isNearlyZero(forward.z)) {
-                return;
+            orientation_ = camera.orientation();
+        }
+
+        void look(math::Scalar delta_x_pixels, math::Scalar delta_y_pixels, math::Vec3 world_up) noexcept {
+            if (math::isNearlyZero(math::normSquared(world_up))) {
+                world_up = {0.0F, 0.0F, 1.0F};
             }
+            math::Vec3 const up  = math::normalized(world_up);
+            math::SO3 const  yaw = math::SO3::fromAxisAngle(up, -delta_x_pixels * kLookRadiansPerPixel);
 
-            yaw_   = std::atan2(forward.y, forward.x);
-            pitch_ = clampedPitch(std::atan2(forward.z, horizontal_length));
+            math::Vec3 right = yaw.rotate(orientation_.rotate(math::Vec3{1.0F, 0.0F, 0.0F}));
+            if (math::isNearlyZero(math::normSquared(right))) {
+                right = {1.0F, 0.0F, 0.0F};
+            }
+            right = math::normalized(right);
+
+            math::SO3 const pitch = math::SO3::fromAxisAngle(right, -delta_y_pixels * kLookRadiansPerPixel);
+            orientation_          = (pitch * yaw) * orientation_;
         }
 
-        void look(math::Scalar delta_x_pixels, math::Scalar delta_y_pixels) noexcept {
-            yaw_ -= delta_x_pixels * kLookRadiansPerPixel;
-            pitch_ = clampedPitch(pitch_ - delta_y_pixels * kLookRadiansPerPixel);
-        }
-
-        void move(
-            Camera           &camera,
-            FreeLookMoveInput input,
-            math::Scalar      delta_seconds,
-            math::Vec3        world_up = math::Vec3{0.0F, 0.0F, 1.0F}
-        ) const noexcept {
-            if (delta_seconds <= math::Scalar{0}) {
+        void move(Camera &camera, FreeLookMoveInput input, CameraRigContext context) const noexcept {
+            if (context.delta_time <= math::Scalar{0}) {
                 return;
             }
 
@@ -70,10 +68,10 @@ namespace delta::grfx::camera {
                 direction -= right;
             }
             if (input.up) {
-                direction += world_up;
+                direction += context.world_up;
             }
             if (input.down) {
-                direction -= world_up;
+                direction -= context.world_up;
             }
 
             if (math::isNearlyZero(math::length(direction))) {
@@ -81,7 +79,7 @@ namespace delta::grfx::camera {
             }
 
             math::Scalar const speed = kMoveUnitsPerSecond * (input.fast ? kFastMoveMultiplier : math::Scalar{1});
-            camera.setPosition(camera.position() + math::normalized(direction) * speed * delta_seconds);
+            camera.setPosition(camera.position() + math::normalized(direction) * speed * context.delta_time);
         }
 
         void pan(math::Scalar delta_x_pixels, math::Scalar delta_y_pixels, Camera &camera) const noexcept {
@@ -99,34 +97,19 @@ namespace delta::grfx::camera {
             camera.setPosition(camera.position() + forward * wheel_delta * kDollyUnitsPerWheelStep);
         }
 
-        void applyTo(Camera &camera, math::Vec3 world_up = math::Vec3{0.0F, 0.0F, 1.0F}) const noexcept {
-            math::Vec3 const forward = forwardVector();
-            camera.setCameraToWorld(cameraToWorldFromLookAt(camera.position(), camera.position() + forward, world_up));
+        void applyTo(Camera &camera, CameraRigContext context) const noexcept {
+            (void) context;
+            camera.setOrientation(orientation_);
         }
 
       private:
-        [[nodiscard]] static constexpr math::Scalar clampedPitch(math::Scalar pitch) noexcept {
-            return math::clamp(pitch, -kMaxPitch, kMaxPitch);
-        }
-
-        [[nodiscard]] math::Vec3 forwardVector() const noexcept {
-            math::Scalar const cos_pitch = std::cos(pitch_);
-            return math::Vec3{
-                cos_pitch * std::cos(yaw_),
-                cos_pitch * std::sin(yaw_),
-                std::sin(pitch_),
-            };
-        }
-
         static constexpr math::Scalar kLookRadiansPerPixel    = 0.003F;
         static constexpr math::Scalar kMoveUnitsPerSecond     = 4.0F;
         static constexpr math::Scalar kFastMoveMultiplier     = 4.0F;
         static constexpr math::Scalar kPanUnitsPerPixel       = 0.01F;
         static constexpr math::Scalar kDollyUnitsPerWheelStep = 0.5F;
-        static constexpr math::Scalar kMaxPitch               = math::kHalfPi - 0.001F;
 
-        math::Scalar yaw_   = 0.0F;
-        math::Scalar pitch_ = 0.0F;
+        math::SO3 orientation_ = math::SO3::identity();
     };
 
 } // namespace delta::grfx::camera

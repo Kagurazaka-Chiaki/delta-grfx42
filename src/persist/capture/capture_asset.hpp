@@ -13,9 +13,7 @@
 namespace delta::grfx::persist::capture {
 
     [[nodiscard]] inline render::RenderDebugOptions defaultRenderShotDebugOptions() noexcept {
-        render::RenderDebugOptions options;
-        options.static_mesh_shader = render::StaticMeshShaderVariant::Pbr;
-        return options;
+        return render::RenderDebugOptions{};
     }
 
     struct RenderShotRequest {
@@ -28,7 +26,7 @@ namespace delta::grfx::persist::capture {
         render::RenderOverlayOptions overlays{};
     };
 
-    struct RenderShotResult {
+    struct RenderShotReport {
         int                          frame  = 0;
         int                          width  = 0;
         int                          height = 0;
@@ -45,7 +43,7 @@ namespace delta::grfx::persist::capture {
     struct CaptureAsset {
         persist::scene::SceneAsset      scene;
         RenderShotRequest               render_shot;
-        std::optional<RenderShotResult> result;
+        std::optional<RenderShotReport> result;
     };
 
 } // namespace delta::grfx::persist::capture

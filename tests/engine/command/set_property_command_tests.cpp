@@ -62,7 +62,7 @@ namespace delta::grfx::command {
             };
 
             scene::EntityId const camera_entity = scene::findMainCameraEntity(world);
-            math::Scalar const    before_near   = scene::camera(world, camera_entity).nearPlane();
+            math::Scalar const    before_near   = camera::nearPlane(scene::camera(world, camera_entity).projection());
             math::Scalar const    after_near    = 0.35F;
 
             CommandHistory           history;
@@ -76,8 +76,10 @@ namespace delta::grfx::command {
                     before_near,
                     after_near,
                     [camera_entity](CommandContext &command_context, math::Scalar const &value) {
-                        camera::Camera camera = scene::camera(command_context.world, camera_entity);
-                        camera.setNearPlane(value);
+                        camera::Camera     camera     = scene::camera(command_context.world, camera_entity);
+                        camera::Projection projection = camera.projection();
+                        camera::setNearPlane(projection, value);
+                        camera.setProjection(projection);
                         scene::setCamera(command_context.world, camera_entity, camera);
                     }
                 ),
@@ -85,13 +87,13 @@ namespace delta::grfx::command {
             );
 
             CHECK(hasFlag(execute_flags, CommandChangeFlags::Camera));
-            CHECK(scene::camera(world, camera_entity).nearPlane() == doctest::Approx(after_near));
+            CHECK(camera::nearPlane(scene::camera(world, camera_entity).projection()) == doctest::Approx(after_near));
 
             CHECK(hasFlag(history.undo(context), CommandChangeFlags::Camera));
-            CHECK(scene::camera(world, camera_entity).nearPlane() == doctest::Approx(before_near));
+            CHECK(camera::nearPlane(scene::camera(world, camera_entity).projection()) == doctest::Approx(before_near));
 
             CHECK(hasFlag(history.redo(context), CommandChangeFlags::Camera));
-            CHECK(scene::camera(world, camera_entity).nearPlane() == doctest::Approx(after_near));
+            CHECK(camera::nearPlane(scene::camera(world, camera_entity).projection()) == doctest::Approx(after_near));
         }
 
         TEST_CASE("set property command does not create a no-op undo step") {
@@ -104,7 +106,7 @@ namespace delta::grfx::command {
             };
 
             scene::EntityId const camera_entity = scene::findMainCameraEntity(world);
-            math::Scalar const    near_plane    = scene::camera(world, camera_entity).nearPlane();
+            math::Scalar const    near_plane    = camera::nearPlane(scene::camera(world, camera_entity).projection());
 
             CommandHistory           history;
             CommandChangeFlags const flags = history.execute(
@@ -117,8 +119,10 @@ namespace delta::grfx::command {
                     near_plane,
                     near_plane,
                     [camera_entity](CommandContext &command_context, math::Scalar const &value) {
-                        camera::Camera camera = scene::camera(command_context.world, camera_entity);
-                        camera.setNearPlane(value);
+                        camera::Camera     camera     = scene::camera(command_context.world, camera_entity);
+                        camera::Projection projection = camera.projection();
+                        camera::setNearPlane(projection, value);
+                        camera.setProjection(projection);
                         scene::setCamera(command_context.world, camera_entity, camera);
                     }
                 ),
@@ -139,8 +143,8 @@ namespace delta::grfx::command {
             };
 
             scene::EntityId const camera_entity = scene::findMainCameraEntity(world);
-            math::Scalar const    before_near   = scene::camera(world, camera_entity).nearPlane();
-            math::Scalar const    before_far    = scene::camera(world, camera_entity).farPlane();
+            math::Scalar const    before_near   = camera::nearPlane(scene::camera(world, camera_entity).projection());
+            math::Scalar const    before_far    = camera::farPlane(scene::camera(world, camera_entity).projection());
             math::Scalar const    after_near    = 0.25F;
             math::Scalar const    after_far     = 500.0F;
 
@@ -155,8 +159,10 @@ namespace delta::grfx::command {
                     before_near,
                     after_near,
                     [camera_entity](CommandContext &command_context, math::Scalar const &value) {
-                        camera::Camera camera = scene::camera(command_context.world, camera_entity);
-                        camera.setNearPlane(value);
+                        camera::Camera     camera     = scene::camera(command_context.world, camera_entity);
+                        camera::Projection projection = camera.projection();
+                        camera::setNearPlane(projection, value);
+                        camera.setProjection(projection);
                         scene::setCamera(command_context.world, camera_entity, camera);
                     }
                 )
@@ -171,8 +177,10 @@ namespace delta::grfx::command {
                     before_far,
                     after_far,
                     [camera_entity](CommandContext &command_context, math::Scalar const &value) {
-                        camera::Camera camera = scene::camera(command_context.world, camera_entity);
-                        camera.setFarPlane(value);
+                        camera::Camera     camera     = scene::camera(command_context.world, camera_entity);
+                        camera::Projection projection = camera.projection();
+                        camera::setFarPlane(projection, value);
+                        camera.setProjection(projection);
                         scene::setCamera(command_context.world, camera_entity, camera);
                     }
                 )
@@ -181,12 +189,12 @@ namespace delta::grfx::command {
             CommandHistory history;
             CHECK(hasFlag(history.execute(std::move(command), context), CommandChangeFlags::Camera));
             CHECK(std::strcmp(history.undoName().data(), "Edit Camera Lens") == 0);
-            CHECK(scene::camera(world, camera_entity).nearPlane() == doctest::Approx(after_near));
-            CHECK(scene::camera(world, camera_entity).farPlane() == doctest::Approx(after_far));
+            CHECK(camera::nearPlane(scene::camera(world, camera_entity).projection()) == doctest::Approx(after_near));
+            CHECK(camera::farPlane(scene::camera(world, camera_entity).projection()) == doctest::Approx(after_far));
 
             CHECK(hasFlag(history.undo(context), CommandChangeFlags::Camera));
-            CHECK(scene::camera(world, camera_entity).nearPlane() == doctest::Approx(before_near));
-            CHECK(scene::camera(world, camera_entity).farPlane() == doctest::Approx(before_far));
+            CHECK(camera::nearPlane(scene::camera(world, camera_entity).projection()) == doctest::Approx(before_near));
+            CHECK(camera::farPlane(scene::camera(world, camera_entity).projection()) == doctest::Approx(before_far));
         }
 
         TEST_CASE("set property command updates transform component through undo and redo") {

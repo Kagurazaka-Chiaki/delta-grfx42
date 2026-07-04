@@ -4,7 +4,7 @@
 #include "asset/mesh/static_mesh_bounds.hpp"
 #include "asset/mesh/static_mesh_loader.hpp"
 #include "editor/viewport/camera_controller.hpp"
-#include "editor/viewport/viewport_panel.hpp"
+#include "editor/viewport/scene_view_panel_state.hpp"
 #include "input/input_snapshot.hpp"
 #include "math/matrix.hpp"
 #include "math/scalar/scalar.hpp"
@@ -115,10 +115,10 @@ namespace delta::grfx::editor {
         cursor_capture_requested_ = false;
     }
 
-    void ViewportService::submitPanelState(viewport::ViewportPanelState state) {
+    void ViewportService::submitSceneViewPanelState(viewport::SceneViewPanelState state) {
         auto const existing_panel = std::ranges::find_if(
             context_.panel_states,
-            [&state](viewport::ViewportPanelState const &panel_state) {
+            [&state](viewport::SceneViewPanelState const &panel_state) {
                 return panel_state.viewport_name == state.viewport_name;
             }
         );
@@ -130,15 +130,11 @@ namespace delta::grfx::editor {
         context_.panel_states.push_back(std::move(state));
     }
 
-    void ViewportService::update(scene::World &world) {
-        update(world, input::InputSnapshot{});
-    }
-
     void ViewportService::update(scene::World &world, input::InputSnapshot const &input, float delta_seconds) {
         context_.requests.clear();
         cursor_capture_requested_ = false;
 
-        for (viewport::ViewportPanelState const &state: context_.panel_states) {
+        for (viewport::SceneViewPanelState const &state: context_.panel_states) {
             if (!state.render_target_available || state.render_width <= 0 || state.render_height <= 0) {
                 continue;
             }
@@ -160,12 +156,7 @@ namespace delta::grfx::editor {
         }
     }
 
-    void ViewportService::update(scene::World &world, render::RenderServer &render) {
-        update(world, input::InputSnapshot{});
-        submit(render);
-    }
-
-    void ViewportService::update(
+    void ViewportService::updateAndSubmit(
         scene::World               &world,
         render::RenderServer       &render,
         input::InputSnapshot const &input,
@@ -216,19 +207,19 @@ namespace delta::grfx::editor {
         }
 
         if (context_.camera_controllers.empty()) {
-            viewport::CameraController controller{"Viewport"};
+            viewport::CameraController controller{viewport::kSceneViewTargetName};
             controller.syncFromCamera(world);
             context_.camera_controllers.push_back(std::move(controller));
         }
 
-        (void) controllerFor("Viewport", world);
+        (void) controllerFor(viewport::kSceneViewTargetName, world);
         syncCameraControllers(world);
         for (viewport::CameraController &controller: context_.camera_controllers) {
-            if (controller.viewportName() != "Viewport") {
+            if (controller.viewportName() != viewport::kSceneViewTargetName) {
                 controller.frameSphere(world, center, radius);
             }
         }
-        controllerFor("Viewport", world).frameSphere(world, center, radius);
+        controllerFor(viewport::kSceneViewTargetName, world).frameSphere(world, center, radius);
         return true;
     }
 
@@ -261,9 +252,9 @@ namespace delta::grfx::editor {
     }
 
     viewport::CameraControllerInput ViewportService::cameraInputFor(
-        viewport::ViewportPanelState const &state,
-        input::InputSnapshot const         &input,
-        float                               delta_seconds
+        viewport::SceneViewPanelState const &state,
+        input::InputSnapshot const          &input,
+        float                                delta_seconds
     ) noexcept {
         return viewport::CameraControllerInput{
             .enabled        = state.camera_input_enabled,

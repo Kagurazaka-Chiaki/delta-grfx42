@@ -8,14 +8,16 @@
 
 #include <vector>
 
-#include "color/encoding.hpp"
-
 namespace delta::grfx::rhi {
 
     struct RenderTargetReadback {
         Extent2D              extent;
-        color::ColorEncoding  encoding = color::kSrgbEncoding;
         std::vector<core::u8> pixels_rgba8;
+    };
+
+    struct RenderTargetDesc {
+        Extent2D      extent;
+        TextureFormat color_format = TextureFormat::R8G8B8A8Srgb;
     };
 
     class RenderTarget {
@@ -27,9 +29,9 @@ namespace delta::grfx::rhi {
         RenderTarget &operator=(RenderTarget &&)      = delete;
         ~RenderTarget();
 
-        core::Status create(Extent2D extent);
+        core::Status create(RenderTargetDesc const &desc);
         void         destroy();
-        bool         resize(Extent2D extent);
+        bool         resize(RenderTargetDesc const &desc);
 
         void begin(ClearColor clear_color);
         void end();
@@ -41,13 +43,15 @@ namespace delta::grfx::rhi {
         [[nodiscard]] Texture2DView                      colorTextureView() const noexcept;
         [[nodiscard]] Texture2DView                      depthTextureView() const noexcept;
         Extent2D                                         extent() const;
+        [[nodiscard]] TextureFormat                      colorFormat() const noexcept;
 
       private:
-        core::u32 framebuffer_          = 0;
-        core::u32 color_texture_        = 0;
-        core::u32 depth_texture_        = 0;
-        core::i32 previous_framebuffer_ = 0;
-        Extent2D  extent_;
+        core::u32     framebuffer_          = 0;
+        core::u32     color_texture_        = 0;
+        core::u32     depth_texture_        = 0;
+        core::i32     previous_framebuffer_ = 0;
+        Extent2D      extent_;
+        TextureFormat color_format_ = TextureFormat::R8G8B8A8Srgb;
     };
 
 } // namespace delta::grfx::rhi

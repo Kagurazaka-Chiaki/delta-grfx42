@@ -17,7 +17,7 @@ namespace delta::grfx::command {
         return dispatcher_.registerAction(std::move(desc));
     }
 
-    SceneCommandResult SceneCommandExecutor::executeCommand(
+    SceneCommandOutcome SceneCommandExecutor::executeCommand(
         scene::World            &world,
         SelectionState          &selection,
         std::unique_ptr<Command> command
@@ -26,10 +26,10 @@ namespace delta::grfx::command {
             .world     = world,
             .selection = selection,
         };
-        return SceneCommandResult{.flags = dispatcher_.executeCommand(std::move(command), context)};
+        return SceneCommandOutcome{.flags = dispatcher_.executeCommand(std::move(command), context)};
     }
 
-    SceneCommandResult SceneCommandExecutor::executeAction(
+    SceneCommandOutcome SceneCommandExecutor::executeAction(
         scene::World    &world,
         SelectionState  &selection,
         std::string_view action_id
@@ -38,23 +38,23 @@ namespace delta::grfx::command {
             .world     = world,
             .selection = selection,
         };
-        return SceneCommandResult{.flags = dispatcher_.executeAction(action_id, context)};
+        return SceneCommandOutcome{.flags = dispatcher_.executeAction(action_id, context)};
     }
 
-    SceneCommandResult SceneCommandExecutor::undo(scene::World &world, SelectionState &selection) {
+    SceneCommandOutcome SceneCommandExecutor::undo(scene::World &world, SelectionState &selection) {
         CommandContext context{
             .world     = world,
             .selection = selection,
         };
-        return SceneCommandResult{.flags = dispatcher_.undo(context)};
+        return SceneCommandOutcome{.flags = dispatcher_.undo(context)};
     }
 
-    SceneCommandResult SceneCommandExecutor::redo(scene::World &world, SelectionState &selection) {
+    SceneCommandOutcome SceneCommandExecutor::redo(scene::World &world, SelectionState &selection) {
         CommandContext context{
             .world     = world,
             .selection = selection,
         };
-        return SceneCommandResult{.flags = dispatcher_.redo(context)};
+        return SceneCommandOutcome{.flags = dispatcher_.redo(context)};
     }
 
     bool SceneCommandExecutor::canUndo() const noexcept {

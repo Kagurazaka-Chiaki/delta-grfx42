@@ -30,10 +30,12 @@ namespace delta::grfx::command {
                 .selection = selection,
             };
 
-            scene::EntityId const camera_entity = scene::findMainCameraEntity(world);
-            camera::Camera const  before_camera = scene::camera(world, camera_entity);
-            camera::Camera        after_camera  = before_camera;
-            after_camera.setFarPlane(2500.0F);
+            scene::EntityId const camera_entity    = scene::findMainCameraEntity(world);
+            camera::Camera const  before_camera    = scene::camera(world, camera_entity);
+            camera::Camera        after_camera     = before_camera;
+            camera::Projection    after_projection = after_camera.projection();
+            camera::setFarPlane(after_projection, 2500.0F);
+            after_camera.setProjection(after_projection);
 
             CommandDispatcher        dispatcher;
             CommandChangeFlags const execute_flags = dispatcher.executeCommand(
@@ -73,10 +75,12 @@ namespace delta::grfx::command {
                 .selection = selection,
             };
 
-            scene::EntityId const camera_entity = scene::findMainCameraEntity(world);
-            camera::Camera const  before_camera = scene::camera(world, camera_entity);
-            camera::Camera        after_camera  = before_camera;
-            after_camera.setNearPlane(0.25F);
+            scene::EntityId const camera_entity    = scene::findMainCameraEntity(world);
+            camera::Camera const  before_camera    = scene::camera(world, camera_entity);
+            camera::Camera        after_camera     = before_camera;
+            camera::Projection    after_projection = after_camera.projection();
+            camera::setNearPlane(after_projection, 0.25F);
+            after_camera.setProjection(after_projection);
 
             CommandDispatcher dispatcher;
             CHECK(

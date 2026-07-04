@@ -18,6 +18,7 @@
 #include "render/draw/debug_texture_view_draw.hpp"
 #include "render/draw/skybox_draw.hpp"
 #include "render/draw/static_mesh_draw.hpp"
+#include "render/draw/tone_map_draw.hpp"
 #include "render/material/static_mesh_material_resolver.hpp"
 #include "render/resource/material.hpp"
 #include "render/resource/pipeline.hpp"
@@ -25,7 +26,6 @@
 #include "render/resource/shader.hpp"
 #include "render/server/viewport_render_target.hpp"
 #include "render/view/view_family.hpp"
-#include "rhi/render_target.hpp"
 #include "shader/source.hpp"
 
 #include <memory>
@@ -47,7 +47,7 @@ namespace delta::grfx::render {
         int         height        = 1;
     };
 
-    struct ViewportRenderResult {
+    struct ViewportRenderTargetState {
         core::u32 texture_id = 0;
         bool      available  = false;
     };
@@ -77,15 +77,15 @@ namespace delta::grfx::render {
         [[nodiscard]] GraphicsPipelineHandle createGraphicsPipeline(GraphicsPipelineDesc const &desc);
         [[nodiscard]] MaterialHandle         createMaterial(MaterialDesc const &desc);
 
-        [[nodiscard]] ViewportRenderResult                    prepareViewportRenderTarget(ViewportRenderTargetDesc const &desc);
-        void                                                  submitPreparedViewportRequest(RenderViewportRequest request);
-        bool                                                  presentViewportToDefaultFramebuffer(char const *viewport_name, FramebufferSize destination_size) const;
-        [[nodiscard]] core::Result<rhi::RenderTargetReadback> readViewportColorRgba8(char const *viewport_name) const;
-        void                                                  setMaterialOverride(std::string canonical_uri, MaterialDesc const &desc);
-        void                                                  clearMaterialOverride(std::string_view canonical_uri);
-        [[nodiscard]] core::Status                            setDebugOptions(RenderDebugOptions options);
-        void                                                  setOverlayOptions(RenderOverlayOptions options) noexcept;
-        void                                                  setDebugTextureViewRequest(std::optional<DebugTextureViewRequest> request) noexcept;
+        [[nodiscard]] ViewportRenderTargetState          prepareViewportRenderTarget(ViewportRenderTargetDesc const &desc);
+        void                                             submitPreparedViewportRequest(RenderViewportRequest request);
+        bool                                             presentViewportToDefaultFramebuffer(char const *viewport_name, FramebufferSize destination_size) const;
+        [[nodiscard]] core::Result<RenderTargetReadback> readViewportColorRgba8(char const *viewport_name) const;
+        void                                             setMaterialOverride(std::string canonical_uri, MaterialDesc const &desc);
+        void                                             clearMaterialOverride(std::string_view canonical_uri);
+        [[nodiscard]] core::Status                       setDebugOptions(RenderDebugOptions options);
+        void                                             setOverlayOptions(RenderOverlayOptions options) noexcept;
+        void                                             setDebugTextureViewRequest(std::optional<DebugTextureViewRequest> request) noexcept;
 
         [[nodiscard]] RenderDebugOptions const              &debugOptions() const noexcept;
         [[nodiscard]] RenderOverlayOptions const            &overlayOptions() const noexcept;
@@ -117,6 +117,7 @@ namespace delta::grfx::render {
         DebugGridDraw                                 debug_grid_draw_;
         DebugLineDraw                                 debug_line_draw_;
         DebugTextureViewDraw                          debug_texture_view_draw_;
+        ToneMapDraw                                   tone_map_draw_;
         IblCache                                      ibl_cache_;
         RenderDebugOptions                            debug_options_;
         RenderOverlayOptions                          overlay_options_;

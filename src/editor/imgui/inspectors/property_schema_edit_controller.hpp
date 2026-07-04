@@ -37,7 +37,7 @@ namespace delta::grfx::editor::imgui {
             PropertyInteraction const         &interaction,
             scene::World                      &world,
             scene::EntityId                    entity,
-            EditorComponentEditResult         &result
+            EditorComponentEditReport         &result
         );
 
         void clear();
@@ -56,9 +56,12 @@ namespace delta::grfx::editor::imgui {
         );
 
         void finishEdit(
-            PropertyHandle const      &handle,
-            scene::EntityId            entity,
-            EditorComponentEditResult &result
+            schema::SchemaRegistry const      &registry,
+            scene::ScenePropertyAccessContext &access,
+            PropertyHandle const              &handle,
+            scene::World                      &world,
+            scene::EntityId                    entity,
+            EditorComponentEditReport         &result
         );
 
         [[nodiscard]] bool commitImmediate(
@@ -67,7 +70,7 @@ namespace delta::grfx::editor::imgui {
             PropertyHandle const              &handle,
             scene::World                      &world,
             schema::PropertyValue const       &edited_value,
-            EditorComponentEditResult         &result
+            EditorComponentEditReport         &result
         );
 
         [[nodiscard]] bool commitLive(
@@ -76,7 +79,7 @@ namespace delta::grfx::editor::imgui {
             PropertyHandle const              &handle,
             scene::World                      &world,
             schema::PropertyValue const       &edited_value,
-            EditorComponentEditResult         &result
+            EditorComponentEditReport         &result
         );
 
         std::optional<scene::EntityId>       edit_entity_;

@@ -1,11 +1,3 @@
-set(DELTA_GRFX_COORDINATE_HEADERS
-    coordinate/canvas.hpp
-    coordinate/ndc.hpp
-    coordinate/space.hpp
-    coordinate/texture.hpp
-    coordinate/transform.hpp
-)
-
 set(DELTA_GRFX_MESH_HEADERS
     mesh/builtins.hpp
     mesh/mesh_data.hpp
@@ -62,18 +54,6 @@ set(DELTA_GRFX_SHADER_HEADERS
     shader/subprocess_compiler.hpp
 )
 
-set(DELTA_GRFX_CAMERA_HEADERS
-    camera/camera.hpp
-    camera/framing.hpp
-    camera/projection_edit.hpp
-    camera/projection.hpp
-    camera/rig.hpp
-    camera/rigs/free_look_rig.hpp
-    camera/rigs/orbit_rig.hpp
-    camera/rigs/trackball_rig.hpp
-    camera/view.hpp
-)
-
 set(DELTA_GRFX_SCENE_HEADERS
     scene/entity_preset.hpp
     scene/component/registration.hpp
@@ -103,4 +83,5 @@ set(DELTA_GRFX_SCENE_HEADERS
     scene/tree_format.hpp
     scene/validation.hpp
     scene/world.hpp
+    scene/world_settings.hpp
 )

@@ -10,32 +10,32 @@
 
 namespace delta::grfx::schema {
 
-    struct SchemaOperationResult {
+    struct SchemaOperationOutcome {
         AccessStatus status;
         bool         changed = false;
     };
 
-    [[nodiscard]] inline SchemaOperationResult operation(AccessStatus status, bool changed = false) {
-        return SchemaOperationResult{.status = std::move(status), .changed = changed};
+    [[nodiscard]] inline SchemaOperationOutcome operation(AccessStatus status, bool changed = false) {
+        return SchemaOperationOutcome{.status = std::move(status), .changed = changed};
     }
 
-    [[nodiscard]] inline SchemaOperationResult operationOk(bool changed = false) {
+    [[nodiscard]] inline SchemaOperationOutcome operationOk(bool changed = false) {
         return operation(core::success<AccessErrorCode>(), changed);
     }
 
-    [[nodiscard]] inline SchemaOperationResult operationFail(AccessErrorCode code, std::string message) {
+    [[nodiscard]] inline SchemaOperationOutcome operationFail(AccessErrorCode code, std::string message) {
         return operation(core::fail(code, std::move(message)));
     }
 
-    [[nodiscard]] inline SchemaOperationResult invalidObjectOperation() {
+    [[nodiscard]] inline SchemaOperationOutcome invalidObjectOperation() {
         return operationFail(AccessErrorCode::InvalidObject, "Object pointer is null.");
     }
 
-    [[nodiscard]] inline SchemaOperationResult typeMismatchOperation(std::string message) {
+    [[nodiscard]] inline SchemaOperationOutcome typeMismatchOperation(std::string message) {
         return operationFail(AccessErrorCode::TypeMismatch, std::move(message));
     }
 
-    [[nodiscard]] inline SchemaOperationResult readonlyOperation() {
+    [[nodiscard]] inline SchemaOperationOutcome readonlyOperation() {
         return operationFail(AccessErrorCode::Readonly, "Property is readonly.");
     }
 

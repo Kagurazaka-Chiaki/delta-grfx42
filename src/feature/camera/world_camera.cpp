@@ -1,7 +1,6 @@
 #include "feature/camera/world_camera.hpp"
 
 #include "camera/view.hpp"
-#include "math/axis.hpp"
 #include "math/vector.hpp"
 #include "scene/component/transform/component.hpp"
 #include "scene/world.hpp"
@@ -9,25 +8,21 @@
 #include <cmath>
 #include <utility>
 
-#include "coordinate/space.hpp"
 #include "feature/camera/component.hpp"
 
 namespace delta::grfx::scene {
-    namespace {
 
-        [[nodiscard]] constexpr math::Vec3 worldUp() noexcept {
-            return coordinate::axisDirectionVector(coordinate::DefaultWorldSpace::kUpAxis);
-        }
-
-    } // namespace
-
-    math::SE3 defaultCameraToWorld() noexcept {
+    math::SE3 defaultCameraToWorld(math::Vec3 world_up) noexcept {
         math::Vec3 const eye{
             1.0F,
             std::sqrt(2.0F),
             std::sqrt(3.0F),
         };
-        return grfx::camera::cameraToWorldFromLookAt(eye, math::Vec3{}, worldUp());
+        return grfx::camera::cameraToWorldFromLookAt(eye, math::Vec3{}, world_up);
+    }
+
+    math::SE3 defaultCameraToWorld(scene::World const &world) noexcept {
+        return defaultCameraToWorld(world.settings().world_up);
     }
 
     scene::EntityId spawnCamera(scene::World &world, CameraDesc desc) {
@@ -70,7 +65,7 @@ namespace delta::grfx::scene {
         }
 
         grfx::camera::Camera camera{};
-        camera.setCameraToWorld(defaultCameraToWorld());
+        camera.setCameraToWorld(defaultCameraToWorld(world));
         return spawnCamera(world, CameraDesc{
                                       .name             = "Camera",
                                       .camera           = camera,

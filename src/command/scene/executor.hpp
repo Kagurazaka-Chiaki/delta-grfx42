@@ -14,7 +14,7 @@ namespace delta::grfx::scene {
 
 namespace delta::grfx::command {
 
-    struct SceneCommandResult {
+    struct SceneCommandOutcome {
         CommandChangeFlags flags = CommandChangeFlags::None;
     };
 
@@ -26,18 +26,18 @@ namespace delta::grfx::command {
 
         [[nodiscard]] bool registerAction(CommandRegistry::ActionDesc desc);
 
-        [[nodiscard]] SceneCommandResult executeCommand(
+        [[nodiscard]] SceneCommandOutcome executeCommand(
             scene::World            &world,
             SelectionState          &selection,
             std::unique_ptr<Command> command
         );
-        [[nodiscard]] SceneCommandResult executeAction(
+        [[nodiscard]] SceneCommandOutcome executeAction(
             scene::World    &world,
             SelectionState  &selection,
             std::string_view action_id
         );
-        [[nodiscard]] SceneCommandResult undo(scene::World &world, SelectionState &selection);
-        [[nodiscard]] SceneCommandResult redo(scene::World &world, SelectionState &selection);
+        [[nodiscard]] SceneCommandOutcome undo(scene::World &world, SelectionState &selection);
+        [[nodiscard]] SceneCommandOutcome redo(scene::World &world, SelectionState &selection);
 
         [[nodiscard]] bool             canUndo() const noexcept;
         [[nodiscard]] bool             canRedo() const noexcept;

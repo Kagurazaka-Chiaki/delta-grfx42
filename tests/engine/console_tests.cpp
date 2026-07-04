@@ -55,11 +55,11 @@ namespace delta::grfx::console {
                     .max_positional_args = 0,
                 },
                 [](CommandInvocation const &) {
-                    return CommandResult{};
+                    return CommandReport{};
                 }
             );
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "sample --unknown",
                 .command_name    = "sample",
                 .positional_args = {},
@@ -83,11 +83,11 @@ namespace delta::grfx::console {
                     .max_positional_args = 0,
                 },
                 [](CommandInvocation const &) {
-                    return CommandResult{};
+                    return CommandReport{};
                 }
             );
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "sample --bad",
                 .command_name    = "sample",
                 .positional_args = {},
@@ -102,7 +102,7 @@ namespace delta::grfx::console {
         TEST_CASE("CommandRegistry rejects duplicate command names and aliases") {
             ConsoleKernel kernel;
             auto const    noop = [](CommandInvocation const &) {
-                return CommandResult{};
+                return CommandReport{};
             };
 
             bool const first_registered = kernel.registerCommand(
@@ -180,13 +180,13 @@ namespace delta::grfx::console {
                     .max_positional_args = 0,
                 },
                 [](CommandInvocation const &) {
-                    CommandResult result;
+                    CommandReport result;
                     result.stdout_lines.push_back("ok");
                     return result;
                 }
             );
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "s",
                 .command_name    = "s",
                 .positional_args = {},
@@ -203,7 +203,7 @@ namespace delta::grfx::console {
             registerHelpCommand(kernel);
             registerClearCommand(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "help",
                 .command_name    = "help",
                 .positional_args = {},
@@ -220,14 +220,14 @@ namespace delta::grfx::console {
             registerHelpCommand(kernel);
             registerClearCommand(kernel);
 
-            CommandResult const help_result  = kernel.execute(CommandInvocation{
+            CommandReport const help_result  = kernel.execute(CommandInvocation{
                 .raw_line        = "help --bad",
                 .command_name    = "help",
                 .positional_args = {},
                 .options         = {{"bad", "true"}},
                 .source          = CommandSource::Unknown,
             });
-            CommandResult const clear_result = kernel.execute(CommandInvocation{
+            CommandReport const clear_result = kernel.execute(CommandInvocation{
                 .raw_line        = "clear --bad",
                 .command_name    = "clear",
                 .positional_args = {},
@@ -247,7 +247,7 @@ namespace delta::grfx::console {
             char  arg2[] = "render-shot";
             char *argv[] = {arg0, arg1, arg2};
 
-            CommandResult const result = runArgv(kernel, 3, argv);
+            CommandReport const result = runArgv(kernel, 3, argv);
 
             CHECK(result.exit_code == 2);
             CHECK(result.error_category == "parse");
@@ -257,18 +257,25 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            bool runtime_has_scene              = false;
-            bool runtime_has_asset              = false;
-            bool runtime_has_overlays           = false;
-            bool render_shot_has_scene          = false;
-            bool render_shot_has_asset          = false;
-            bool render_shot_has_environment    = false;
-            bool render_shot_has_capture        = false;
-            bool render_shot_has_capture_output = false;
-            bool render_shot_has_overlays       = false;
-            bool render_shot_has_debug_shader   = false;
-            bool render_shot_has_pbr_debug      = false;
-            bool render_shot_has_metadata       = false;
+            bool runtime_has_scene                  = false;
+            bool runtime_has_asset                  = false;
+            bool runtime_has_overlays               = false;
+            bool render_shot_has_scene              = false;
+            bool render_shot_has_asset              = false;
+            bool render_shot_has_environment        = false;
+            bool render_shot_has_capture            = false;
+            bool render_shot_has_capture_output     = false;
+            bool render_shot_has_overlays           = false;
+            bool render_shot_has_debug_shader       = false;
+            bool render_shot_has_pbr_debug          = false;
+            bool render_shot_has_ibl_debug          = false;
+            bool render_shot_has_ibl_backend        = false;
+            bool render_shot_has_ibl_update         = false;
+            bool render_shot_has_debug_texture      = false;
+            bool render_shot_has_debug_texture_mode = false;
+            bool render_shot_has_debug_texture_mip  = false;
+            bool render_shot_has_debug_texture_face = false;
+            bool render_shot_has_metadata           = false;
             for (CommandSpec const &spec: kernel.commands()) {
                 if (spec.name != "runtime" && spec.name != "render-shot") {
                     continue;
@@ -303,6 +310,27 @@ namespace delta::grfx::console {
                     if (option == "pbr-debug") {
                         render_shot_has_pbr_debug = true;
                     }
+                    if (option == "ibl-debug") {
+                        render_shot_has_ibl_debug = true;
+                    }
+                    if (option == "ibl-backend") {
+                        render_shot_has_ibl_backend = true;
+                    }
+                    if (option == "ibl-update") {
+                        render_shot_has_ibl_update = true;
+                    }
+                    if (option == "debug-texture") {
+                        render_shot_has_debug_texture = true;
+                    }
+                    if (option == "debug-texture-mode") {
+                        render_shot_has_debug_texture_mode = true;
+                    }
+                    if (option == "debug-texture-mip") {
+                        render_shot_has_debug_texture_mip = true;
+                    }
+                    if (option == "debug-texture-face") {
+                        render_shot_has_debug_texture_face = true;
+                    }
                     if (option == "metadata") {
                         render_shot_has_metadata = true;
                     }
@@ -332,7 +360,30 @@ namespace delta::grfx::console {
             CHECK(render_shot_has_overlays);
             CHECK(render_shot_has_debug_shader);
             CHECK(render_shot_has_pbr_debug);
+            CHECK(render_shot_has_ibl_debug);
+            CHECK(render_shot_has_ibl_backend);
+            CHECK(render_shot_has_ibl_update);
+            CHECK(render_shot_has_debug_texture);
+            CHECK(render_shot_has_debug_texture_mode);
+            CHECK(render_shot_has_debug_texture_mip);
+            CHECK(render_shot_has_debug_texture_face);
             CHECK_FALSE(render_shot_has_metadata);
+        }
+
+        TEST_CASE("render-shot debug texture options require a texture resource name") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --debug-texture-mip 2",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"debug-texture-mip", "2"}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
         }
 
         TEST_CASE("application commands expose asset-inspect options") {
@@ -362,7 +413,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "asset-inspect --asset content://models/DamagedHelmet.glb",
                 .command_name    = "asset-inspect",
                 .positional_args = {},
@@ -406,7 +457,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "asset-inspect --asset content://models/DamagedHelmet.glb --format json",
                 .command_name    = "asset-inspect",
                 .positional_args = {},
@@ -449,7 +500,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "asset-inspect --asset content://models/DefinitelyMissing.glb",
                 .command_name    = "asset-inspect",
                 .positional_args = {},
@@ -465,7 +516,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --capture a.json --scene b.json",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -481,7 +532,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --capture a.json --asset content://models/Box.glb",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -497,7 +548,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --asset content://models/Box.glb --scene scene.json",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -513,7 +564,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --environment content://textures/field.hdr --scene scene.json",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -529,7 +580,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --metadata frame.json",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -545,7 +596,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --capture a.json --capture-output b.json",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -561,7 +612,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --overlays bad",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -573,11 +624,35 @@ namespace delta::grfx::console {
             CHECK(result.error_category == "schema");
         }
 
+        TEST_CASE("render-shot accepts reference03 PBR shader option before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --static-mesh-shader pbr-reference03 --environment content://textures/field.hdr --scene scene.json",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {
+                                    {"static-mesh-shader", "pbr-reference03"},
+                                    {"environment", "content://textures/field.hdr"},
+                                    {"scene", "scene.json"},
+                                    },
+                .source = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+            CHECK_FALSE(result.stderr_lines.empty());
+            if (!result.stderr_lines.empty()) {
+                CHECK(result.stderr_lines.front().find("--environment cannot be combined with --scene.") != std::string::npos);
+            }
+        }
+
         TEST_CASE("render-shot rejects invalid PBR debug mode before launch") {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --pbr-debug bad",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -589,11 +664,112 @@ namespace delta::grfx::console {
             CHECK(result.error_category == "schema");
         }
 
+        TEST_CASE("render-shot maps IBL debug aliases to PBR debug modes before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const diffuse = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --ibl-debug diffuse --environment content://textures/field.hdr --scene scene.json",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"ibl-debug", "diffuse"}, {"environment", "content://textures/field.hdr"}, {"scene", "scene.json"}},
+                .source          = CommandSource::Unknown,
+            });
+            CHECK(diffuse.exit_code == 2);
+            CHECK(diffuse.error_category == "schema");
+            CHECK_FALSE(diffuse.stderr_lines.empty());
+            if (!diffuse.stderr_lines.empty()) {
+                CHECK(diffuse.stderr_lines.front().find("--environment cannot be combined with --scene.") != std::string::npos);
+            }
+
+            CommandReport const specular = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --ibl-debug specular-prefilter --environment content://textures/field.hdr --scene scene.json",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {
+                                    {"ibl-debug", "specular-prefilter"},
+                                    {"environment", "content://textures/field.hdr"},
+                                    {"scene", "scene.json"},
+                                    },
+                .source = CommandSource::Unknown,
+            });
+            CHECK(specular.exit_code == 2);
+            CHECK(specular.error_category == "schema");
+            CHECK_FALSE(specular.stderr_lines.empty());
+            if (!specular.stderr_lines.empty()) {
+                CHECK(specular.stderr_lines.front().find("--environment cannot be combined with --scene.") != std::string::npos);
+            }
+        }
+
+        TEST_CASE("render-shot rejects invalid IBL debug mode before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --ibl-debug bad",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"ibl-debug", "bad"}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
+        TEST_CASE("render-shot rejects combined PBR and IBL debug aliases before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --pbr-debug specular-ibl --ibl-debug diffuse",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"pbr-debug", "specular-ibl"}, {"ibl-debug", "diffuse"}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
+        TEST_CASE("render-shot rejects invalid IBL backend before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --ibl-backend bad",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"ibl-backend", "bad"}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
+        TEST_CASE("render-shot rejects invalid IBL update mode before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --ibl-update bad",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"ibl-update", "bad"}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
         TEST_CASE("render-shot capture option rejects overlay override before launch") {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --capture a.json --overlays none",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -609,7 +785,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --capture a.json --pbr-debug specular-ibl",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -621,11 +797,59 @@ namespace delta::grfx::console {
             CHECK(result.error_category == "schema");
         }
 
+        TEST_CASE("render-shot capture option rejects IBL debug override before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --capture a.json --ibl-debug diffuse",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"capture", "a.json"}, {"ibl-debug", "diffuse"}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
+        TEST_CASE("render-shot capture option rejects IBL backend override before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --capture a.json --ibl-backend gpu",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"capture", "a.json"}, {"ibl-backend", "gpu"}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
+        TEST_CASE("render-shot capture option rejects IBL update override before launch") {
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "render-shot --capture a.json --ibl-update force",
+                .command_name    = "render-shot",
+                .positional_args = {},
+                .options         = {{"capture", "a.json"}, {"ibl-update", "force"}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
         TEST_CASE("render-shot capture option rejects environment override before launch") {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --capture a.json --environment content://textures/field.hdr",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -641,7 +865,7 @@ namespace delta::grfx::console {
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
 
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --capture definitely_missing.capture.json",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -666,7 +890,7 @@ namespace delta::grfx::console {
 
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "render-shot --capture v1.capture.json",
                 .command_name    = "render-shot",
                 .positional_args = {},
@@ -713,12 +937,43 @@ namespace delta::grfx::console {
             return path;
         }
 
+        [[nodiscard]] std::filesystem::path writeHeadlessConsoleCameraScene(std::string const &name) {
+            std::filesystem::path const path = std::filesystem::temp_directory_path() / name;
+            std::ofstream               output{path};
+            output
+                << R"json({
+  "format": "delta-grfx.scene",
+  "version": 1,
+  "entities": [
+    {
+      "guid": "0:1",
+      "name": "Camera",
+      "stable_path": "/Camera",
+      "components": {
+        "scene.transform": {"translation": [7.0, 8.0, 9.0]},
+        "scene.camera": {"main": true}
+      }
+    },
+    {
+      "guid": "0:2",
+      "name": "Model",
+      "stable_path": "/Model",
+      "components": {
+        "scene.transform": {"translation": [0.0, 0.0, 0.0]},
+        "scene.model": {"enabled": true, "model": "content://models/Box.glb", "scene": 0}
+      }
+    }
+  ]
+})json";
+            return path;
+        }
+
         TEST_CASE("headless scene-tree command prints scene hierarchy") {
             std::filesystem::path const path = writeHeadlessConsoleScene("delta_grfx_headless_tree.scene.json");
 
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "scene-tree --scene " + path.string(),
                 .command_name    = "scene-tree",
                 .positional_args = {},
@@ -735,7 +990,7 @@ namespace delta::grfx::console {
 
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "reparent 0:2 0:3 --scene scene.json",
                 .command_name    = "reparent",
                 .positional_args = {"0:2", "0:3"},
@@ -754,7 +1009,7 @@ namespace delta::grfx::console {
 
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "reparent --scene in.json --child 0:2 --parent root --output out.json",
                 .command_name    = "reparent",
                 .positional_args = {},
@@ -780,7 +1035,7 @@ namespace delta::grfx::console {
 
             ConsoleKernel kernel;
             registerApplicationCommands(kernel);
-            CommandResult const result = kernel.execute(CommandInvocation{
+            CommandReport const result = kernel.execute(CommandInvocation{
                 .raw_line        = "reparent 0:2 0:3 --scene in.json --mode keep-local --output out.json",
                 .command_name    = "reparent",
                 .positional_args = {"0:2","0:3"                               },
@@ -793,6 +1048,84 @@ namespace delta::grfx::console {
 
             CHECK(result.succeeded());
             CHECK(std::filesystem::exists(output_path));
+        }
+
+        TEST_CASE("headless camera-reset command requires explicit output") {
+            std::filesystem::path const path =
+                writeHeadlessConsoleCameraScene("delta_grfx_headless_camera_reset_no_output.scene.json");
+
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "camera-reset 0:1 --scene scene.json",
+                .command_name    = "camera-reset",
+                .positional_args = {"0:1"},
+                .options         = {{"scene", path.string()}},
+                .source          = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
+        TEST_CASE("headless camera-reset command requires explicit camera ref") {
+            std::filesystem::path const input_path =
+                writeHeadlessConsoleCameraScene("delta_grfx_headless_camera_reset_no_ref.scene.json");
+            std::filesystem::path const output_path =
+                std::filesystem::temp_directory_path() / "delta_grfx_headless_camera_reset_no_ref_output.scene.json";
+
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "camera-reset --scene in.json --output out.json",
+                .command_name    = "camera-reset",
+                .positional_args = {                             },
+                .options         = {
+                                    {"scene", input_path.string()},{"output", output_path.string()},
+                                    },
+                .source = CommandSource::Unknown,
+            });
+
+            CHECK(result.exit_code == 2);
+            CHECK(result.error_category == "schema");
+        }
+
+        TEST_CASE("headless camera-reset command writes output scene") {
+            std::filesystem::path const input_path =
+                writeHeadlessConsoleCameraScene("delta_grfx_headless_camera_reset_input.scene.json");
+            std::filesystem::path const output_path =
+                std::filesystem::temp_directory_path() / "delta_grfx_headless_camera_reset_output.scene.json";
+            std::error_code remove_error;
+            std::filesystem::remove(output_path, remove_error);
+
+            ConsoleKernel kernel;
+            registerApplicationCommands(kernel);
+            CommandReport const result = kernel.execute(CommandInvocation{
+                .raw_line        = "camera-reset 0:1 --scene in.json --output out.json",
+                .command_name    = "camera-reset",
+                .positional_args = {"0:1"                                    },
+                .options         = {
+                                    {"scene", input_path.string()},{"output", output_path.string()},
+                                    },
+                .source = CommandSource::Unknown,
+            });
+
+            CHECK(result.succeeded());
+            CHECK(std::filesystem::exists(output_path));
+
+            CommandReport const tree_result = kernel.execute(CommandInvocation{
+                .raw_line        = "scene-tree --scene out.json",
+                .command_name    = "scene-tree",
+                .positional_args = {},
+                .options         = {{"scene", output_path.string()}},
+                .source          = CommandSource::Unknown,
+            });
+            CHECK(tree_result.succeeded());
+            bool found_model = false;
+            for (std::string const &line: tree_result.stdout_lines) {
+                found_model = found_model || line.find("Model") != std::string::npos;
+            }
+            CHECK(found_model);
         }
 
     } // namespace

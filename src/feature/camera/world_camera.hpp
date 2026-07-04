@@ -19,7 +19,8 @@ namespace delta::grfx::scene {
         bool                 make_main_camera = false;
     };
 
-    [[nodiscard]] math::SE3            defaultCameraToWorld() noexcept;
+    [[nodiscard]] math::SE3            defaultCameraToWorld(math::Vec3 world_up) noexcept;
+    [[nodiscard]] math::SE3            defaultCameraToWorld(scene::World const &world) noexcept;
     [[nodiscard]] scene::EntityId      spawnCamera(scene::World &world, CameraDesc desc);
     [[nodiscard]] bool                 hasCamera(scene::World const &world, scene::EntityId entity) noexcept;
     [[nodiscard]] grfx::camera::Camera camera(scene::World const &world, scene::EntityId entity) noexcept;

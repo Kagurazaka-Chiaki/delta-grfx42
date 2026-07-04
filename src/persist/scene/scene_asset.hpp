@@ -2,6 +2,7 @@
 #define DELTA_GRFX_PERSIST_SCENE_SCENE_ASSET_HPP
 
 #include "scene/entity.hpp"
+#include "scene/world_settings.hpp"
 
 #include <string>
 #include <vector>
@@ -23,6 +24,7 @@ namespace delta::grfx::persist::scene {
     };
 
     struct SceneAsset {
+        grfx::scene::WorldSettings    settings;
         std::vector<SceneEntityAsset> entities;
     };
 

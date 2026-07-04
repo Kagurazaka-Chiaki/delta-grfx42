@@ -82,11 +82,11 @@ namespace delta::grfx::editor::imgui {
 
     } // namespace
 
-    MaterialInspectorResult MaterialInspector::draw(
+    MaterialInspectorReport MaterialInspector::draw(
         asset::material::MaterialAssetRef const &material_ref,
         asset::AssetServer const                &asset_server
     ) {
-        MaterialInspectorResult result{};
+        MaterialInspectorReport result{};
         PropertyGrid            grid{"MaterialPropertyGrid"};
         if (!grid.begin()) {
             return result;
@@ -124,7 +124,7 @@ namespace delta::grfx::editor::imgui {
         std::string const        &material_uri,
         DraftState               &state,
         asset::AssetServer const &asset_server,
-        MaterialInspectorResult  &result,
+        MaterialInspectorReport  &result,
         PropertyGrid             &grid
     ) {
         if (!state.load_error.empty()) {

@@ -21,6 +21,7 @@ namespace delta::grfx::shader {
             CHECK(!defaultSlangExecutablePath().empty());
             CHECK(slangStageOption(ShaderStage::Vertex) == "vertex");
             CHECK(slangStageOption(ShaderStage::Fragment) == "fragment");
+            CHECK(slangStageOption(ShaderStage::Compute) == "compute");
         }
 
         TEST_CASE("Slang compiler helper derives GLSL output path from desc") {

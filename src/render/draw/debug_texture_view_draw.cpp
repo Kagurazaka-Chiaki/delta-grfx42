@@ -137,6 +137,7 @@ namespace delta::grfx::render {
         pipeline_.setInt("u_mode", textureViewModeToShader(texture_view.mode));
         pipeline_.setInt("u_source_kind", textureViewSourceKindToShader(texture_view.desc.kind));
         pipeline_.setInt("u_cube_face", cubemapFaceToShader(texture_view.face));
+        pipeline_.setInt("u_mip", static_cast<int>(texture_view.mip));
         pipeline_.setVec4("u_rect_ndc", previewRectNdc(viewport));
         rhi::drawProcedural(rhi::PrimitiveTopology::TriangleList, 6);
         pipeline_.unbind();

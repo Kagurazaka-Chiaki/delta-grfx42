@@ -36,27 +36,27 @@ namespace delta::grfx::schema {
             PropertyValue const &value
         ) const;
 
-        [[nodiscard]] SchemaOperationResult readProperty(
+        [[nodiscard]] SchemaOperationOutcome readProperty(
             std::string_view             component_id,
             std::string_view             property_id,
             PropertyAccessContext const &context,
             PropertyValue               &out_value
         ) const;
 
-        [[nodiscard]] SchemaOperationResult writeProperty(
+        [[nodiscard]] SchemaOperationOutcome writeProperty(
             std::string_view       component_id,
             std::string_view       property_id,
             PropertyAccessContext &context,
             PropertyValue const   &value
         ) const;
 
-        [[nodiscard]] SchemaOperationResult resetProperty(
+        [[nodiscard]] SchemaOperationOutcome resetProperty(
             std::string_view       component_id,
             std::string_view       property_id,
             PropertyAccessContext &context
         ) const;
 
-        [[nodiscard]] SchemaOperationResult invokeAction(
+        [[nodiscard]] SchemaOperationOutcome invokeAction(
             std::string_view       component_id,
             std::string_view       action_id,
             PropertyAccessContext &context

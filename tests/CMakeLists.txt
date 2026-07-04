@@ -2,7 +2,7 @@ include("${PROJECT_SOURCE_DIR}/src/feature/features.cmake")
 
 function(delta_grfx_add_test_suite target_name)
     add_executable(${target_name}
-        test_main.cpp
+        "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/test_main.cpp"
         ${ARGN}
     )
 
@@ -69,7 +69,6 @@ target_compile_definitions(delta_grfx_asset_tests PRIVATE
 )
 
 delta_grfx_add_test_suite(delta_grfx_camera_tests
-    "${PROJECT_SOURCE_DIR}/src/camera/projection_edit.cpp"
     camera/camera_tests.cpp
     camera/framing_tests.cpp
     camera/camera_rig_tests.cpp
@@ -132,54 +131,7 @@ target_compile_definitions(delta_grfx_engine_tests PRIVATE
     DELTA_GRFX_CONTENT_DIR="${PROJECT_SOURCE_DIR}/content"
 )
 
-delta_grfx_add_test_suite(delta_grfx_math_tests
-    math/axis_tests.cpp
-    math/complex_tests.cpp
-    math/hard_tests.cpp
-    math/householder_tests.cpp
-    math/mat_tests.cpp
-    math/mat2_tests.cpp
-    math/mat3_tests.cpp
-    math/mat4_tests.cpp
-    math/polar_tests.cpp
-    math/quat_tests.cpp
-    math/scalar_tests.cpp
-    math/se3_tests.cpp
-    math/so3_tests.cpp
-    math/svd_tests.cpp
-    math/transform_tests.cpp
-    math/vec_n_tests.cpp
-    math/vec_tests.cpp
-    math/vec2_tests.cpp
-    math/vec3_tests.cpp
-    math/vec3_ops_tests.cpp
-    math/vec4_tests.cpp
-)
-
-add_executable(delta_grfx_math_oracle_dump
-    math/oracle_dump.cpp
-)
-
-target_link_libraries(delta_grfx_math_oracle_dump PRIVATE
-    delta_project_options
-    delta_project_headers
-    delta_grfx_math
-)
-
-find_package(Python3 COMPONENTS Interpreter QUIET)
-if(Python3_Interpreter_FOUND)
-    set(DELTA_GRFX_PYTHON_EXECUTABLE "${Python3_EXECUTABLE}")
-else()
-    set(DELTA_GRFX_PYTHON_EXECUTABLE python)
-endif()
-
-add_test(
-    NAME delta_grfx_math_numpy_oracle
-    COMMAND
-        "${DELTA_GRFX_PYTHON_EXECUTABLE}"
-        "${CMAKE_CURRENT_SOURCE_DIR}/math/numpy_oracle_tests.py"
-        "$<TARGET_FILE:delta_grfx_math_oracle_dump>"
-)
+add_subdirectory(math)
 
 delta_grfx_add_test_suite(delta_grfx_coordinate_tests
     coordinate/coordinate_tests.cpp
@@ -211,8 +163,22 @@ target_link_libraries(delta_grfx_geometry_tests PRIVATE
     delta_grfx_geometry
 )
 
+delta_grfx_add_test_suite(delta_grfx_rhi_tests
+    rhi/compute_pipeline_tests.cpp
+    rhi/format_tests.cpp
+    rhi/render_target_tests.cpp
+    rhi/resource_binding_tests.cpp
+    rhi/state_tests.cpp
+    rhi/texture_tests.cpp
+    rhi/texture_transform_tests.cpp
+    rhi/types_tests.cpp
+)
+
+target_link_libraries(delta_grfx_rhi_tests PRIVATE
+    delta_grfx_rhi
+)
+
 set(DELTA_GRFX_TEST_SCENE_CORE_SOURCES
-    "${PROJECT_SOURCE_DIR}/src/camera/projection_edit.cpp"
     "${PROJECT_SOURCE_DIR}/src/command/core/command.cpp"
     "${PROJECT_SOURCE_DIR}/src/command/property/property.cpp"
     "${PROJECT_SOURCE_DIR}/src/command/scene/component_command_binding.cpp"
@@ -254,11 +220,13 @@ set(DELTA_GRFX_TEST_PERSIST_SCENE_SOURCES
 set(DELTA_GRFX_TEST_PERSIST_CAPTURE_SOURCES
     "${PROJECT_SOURCE_DIR}/src/persist/capture/capture_codec.cpp"
     "${PROJECT_SOURCE_DIR}/src/persist/capture/capture_file.cpp"
+    "${PROJECT_SOURCE_DIR}/src/render/core/debug_option_codec.cpp"
 )
 
 delta_grfx_add_test_suite(delta_grfx_render_tests
     ${DELTA_GRFX_TEST_SCENE_CORE_SOURCES}
     ${DELTA_GRFX_TEST_PERSIST_SCENE_SOURCES}
+    "${PROJECT_SOURCE_DIR}/src/render/core/debug_option_codec.cpp"
     "${PROJECT_SOURCE_DIR}/src/render/core/render_frame_data.cpp"
     "${PROJECT_SOURCE_DIR}/src/render/debug/frame_debug_registry.cpp"
     "${PROJECT_SOURCE_DIR}/src/render/debug/gizmo.cpp"
@@ -283,6 +251,7 @@ delta_grfx_add_test_suite(delta_grfx_render_tests
     render/extraction_registry_tests.cpp
     render/frame_debug_registry_tests.cpp
     render/frame_prepared_tests.cpp
+    render/ibl_dirty_policy_tests.cpp
     render/render_view_tests.cpp
     render/render_frame_data_tests.cpp
     render/render_graph_tests.cpp
@@ -290,10 +259,6 @@ delta_grfx_add_test_suite(delta_grfx_render_tests
     render/light_extraction_tests.cpp
     render/model_extraction_tests.cpp
     render/static_mesh_extraction_tests.cpp
-    render/rhi_format_tests.cpp
-    render/rhi_state_tests.cpp
-    render/rhi_texture_tests.cpp
-    render/rhi_texture_transform_tests.cpp
     render/skybox_faces_tests.cpp
     render/specular_brdf_lut_tests.cpp
     render/specular_prefilter_bake_tests.cpp

@@ -138,7 +138,8 @@ namespace delta::grfx::persist::scene {
         }
 
         grfx::scene::World temp_world;
-        SceneReadContext   context;
+        temp_world.setSettings(asset.settings);
+        SceneReadContext context;
 
         for (SceneEntityAsset const &entity: *normalized) {
             grfx::scene::IdentityComponent identity{

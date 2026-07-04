@@ -2,9 +2,11 @@
 
 #include "core/result.hpp"
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace delta::grfx::command::text {
@@ -117,6 +119,23 @@ namespace delta::grfx::command::text {
                 .child_ref  = invocation.positional_args[0],
                 .parent_ref = invocation.positional_args[1],
                 .mode       = *mode,
+            };
+        }
+
+        if (invocation.command_name == "camera-reset" || invocation.command_name == "scene.camera.reset") {
+            core::Result<SceneCommandRequest> const options = rejectUnknownOptions(invocation, {});
+            if (!core::ok(options)) {
+                return core::fail(options.error());
+            }
+            if (invocation.positional_args.size() > 1U) {
+                return core::fail(core::ErrorCode::InvalidArgument, "camera-reset accepts at most one camera entity ref.");
+            }
+            std::optional<std::string> entity_ref;
+            if (!invocation.positional_args.empty()) {
+                entity_ref = invocation.positional_args.front();
+            }
+            return CameraResetRequest{
+                .entity_ref = std::move(entity_ref),
             };
         }
 

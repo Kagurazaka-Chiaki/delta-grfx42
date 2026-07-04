@@ -4,7 +4,7 @@
 
 namespace delta::grfx::console {
 
-    CommandResult failureResult(int exit_code, std::string message, std::string category) {
+    CommandReport failureReport(int exit_code, std::string message, std::string category) {
         return {
             .exit_code      = exit_code,
             .stdout_lines   = {},

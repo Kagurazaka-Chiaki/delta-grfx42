@@ -10,6 +10,10 @@ namespace delta::grfx::rhi {
         core::i32 height = 0;
     };
 
+    [[nodiscard]] constexpr bool isValidExtent(Extent2D extent) noexcept {
+        return extent.width > 0 && extent.height > 0;
+    }
+
     struct ClearColor {
         core::f32 red   = 0.0F;
         core::f32 green = 0.0F;

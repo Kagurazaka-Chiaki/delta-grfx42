@@ -7,22 +7,16 @@
 namespace delta::grfx::render {
     namespace {
 
-        TEST_CASE("static mesh shader selection defaults to PBR") {
+        TEST_CASE("static mesh shader selection defaults to flat lit") {
             StaticMeshShaderSourceSelection const selection = selectStaticMeshShaderSources(
                 shader::ShaderToolchain::Glsl,
                 RenderDebugOptions{}
             );
 
-            CHECK(selection.vertex_shader.canonical_uri == "shader://static_mesh_pbr.vert.glsl");
-            CHECK(selection.fragment_shader.canonical_uri == "shader://static_mesh_pbr.frag.glsl");
-            CHECK(selection.resource_layout.name == "primitive-pbr");
-            CHECK(shader::findOpenGLSampledTexture(selection.binding_map_override, "diffuse_irradiance_cubemap") != nullptr);
-            CHECK(shader::findOpenGLSampledTexture(selection.binding_map_override, "metallic_roughness_texture") != nullptr);
-            CHECK(shader::findOpenGLSampledTexture(selection.binding_map_override, "emissive_texture") != nullptr);
-            CHECK(shader::findOpenGLSampledTexture(selection.binding_map_override, "occlusion_texture") != nullptr);
-            CHECK(shader::findOpenGLSampledTexture(selection.binding_map_override, "normal_texture") != nullptr);
-            CHECK(shader::findOpenGLSampledTexture(selection.binding_map_override, "specular_prefiltered_cubemap") != nullptr);
-            CHECK(shader::findOpenGLSampledTexture(selection.binding_map_override, "specular_brdf_lut") != nullptr);
+            CHECK(selection.vertex_shader.canonical_uri == "shader://static_mesh_flat.vert.glsl");
+            CHECK(selection.fragment_shader.canonical_uri == "shader://static_mesh_flat.frag.glsl");
+            CHECK(selection.resource_layout.name == "primitive");
+            CHECK(selection.binding_map_override.name == "primitive");
         }
 
         TEST_CASE("static mesh shader selection supports primitive GLSL") {
@@ -80,6 +74,21 @@ namespace delta::grfx::render {
             CHECK(debug.fragment_shader.canonical_uri == "shader://static_mesh_debug.frag.glsl");
             CHECK(debug.binding_map_override.name == "static-mesh-debug-normal-color");
             CHECK(debug.binding_map_override.sampled_textures.empty());
+        }
+
+        TEST_CASE("static mesh shader selection supports reference03 PBR diagnostic variant") {
+            RenderDebugOptions options{};
+            options.static_mesh_shader = StaticMeshShaderVariant::PbrReference03;
+
+            StaticMeshShaderSourceSelection const selection = selectStaticMeshShaderSources(
+                shader::ShaderToolchain::Glsl,
+                options
+            );
+
+            CHECK(selection.vertex_shader.canonical_uri == "shader://static_mesh_pbr.vert.glsl");
+            CHECK(selection.fragment_shader.canonical_uri == "shader://static_mesh_pbr_reference03.frag.glsl");
+            CHECK(selection.resource_layout.name == "primitive-pbr");
+            CHECK(selection.binding_map_override.name == "primitive-pbr");
         }
 
         TEST_CASE("static mesh shader selection respects explicit shader overrides") {

@@ -92,8 +92,8 @@ namespace delta::grfx::command {
             return CommandChangeFlags::None;
         }
 
-        schema::PropertyAccessContext       property_context = access.propertyContext();
-        schema::SchemaOperationResult const result =
+        schema::PropertyAccessContext        property_context = access.propertyContext();
+        schema::SchemaOperationOutcome const result =
             registry_->writeProperty(component_id_, property_id_, property_context, after_value_);
         if (!core::ok(result.status)) {
             return CommandChangeFlags::None;
@@ -114,8 +114,8 @@ namespace delta::grfx::command {
             return CommandChangeFlags::None;
         }
 
-        schema::PropertyAccessContext       property_context = access.propertyContext();
-        schema::SchemaOperationResult const result =
+        schema::PropertyAccessContext        property_context = access.propertyContext();
+        schema::SchemaOperationOutcome const result =
             registry_->writeProperty(component_id_, property_id_, property_context, before_value_);
         if (!core::ok(result.status)) {
             return CommandChangeFlags::None;

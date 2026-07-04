@@ -17,7 +17,7 @@
 #include "schema/value.hpp"
 
 namespace delta::grfx::editor::imgui {
-    EditorComponentEditResult PropertySchemaInspector::draw(
+    EditorComponentEditReport PropertySchemaInspector::draw(
         schema::SchemaRegistry const        &registry,
         scene::SceneComponentRegistry const &scene_registry,
         scene::World                        &world,
@@ -25,7 +25,7 @@ namespace delta::grfx::editor::imgui {
         scene::ComponentSchema const        &component_schema,
         asset::AssetServer const            &asset_server
     ) {
-        EditorComponentEditResult result{};
+        EditorComponentEditReport result{};
         result.component_id   = std::string{component_schema.contract.id};
         result.component_kind = component_schema.kind;
 

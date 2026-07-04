@@ -18,6 +18,7 @@ namespace delta::grfx::render {
     struct SceneForwardPassInput {
         std::span<StaticMeshRenderItem const> static_meshes;
         std::span<DirectionalLightItem const> directional_lights;
+        std::span<PointLightItem const>       point_lights;
         RenderEnvironment                     environment;
         PreparedIblEnvironment                prepared_ibl;
         RenderGraphViewportResources          viewport_resources;

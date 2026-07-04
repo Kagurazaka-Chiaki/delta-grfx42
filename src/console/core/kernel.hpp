@@ -14,11 +14,11 @@ namespace delta::grfx::console {
       public:
         bool registerCommand(CommandSpec spec, CommandExecutor executor);
 
-        [[nodiscard]] CommandResult                execute(CommandInvocation const &invocation) const;
+        [[nodiscard]] CommandReport                execute(CommandInvocation const &invocation) const;
         [[nodiscard]] std::span<CommandSpec const> commands() const noexcept;
 
       private:
-        [[nodiscard]] CommandResult validateInvocation(
+        [[nodiscard]] CommandReport validateInvocation(
             CommandInvocation const &invocation,
             CommandSpec const       &spec
         ) const;

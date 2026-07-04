@@ -1,0 +1,24 @@
+{
+  "name": "reference03_gold",
+  "base_color": [1.0, 1.0, 1.0, 1.0],
+  "metallic_factor": 1.0,
+  "roughness_factor": 1.0,
+  "normal_scale": 1.0,
+  "occlusion_strength": 1.0,
+  "base_color_texture": {
+    "uri": "content://textures/reference03/gold/albedo.png",
+    "v_origin": "top"
+  },
+  "metallic_roughness_texture": {
+    "uri": "content://textures/reference03/gold/metallic_roughness.png",
+    "v_origin": "top"
+  },
+  "normal_texture": {
+    "uri": "content://textures/reference03/gold/normal.png",
+    "v_origin": "top"
+  },
+  "occlusion_texture": {
+    "uri": "content://textures/reference03/gold/ao.png",
+    "v_origin": "top"
+  }
+}

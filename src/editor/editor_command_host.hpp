@@ -4,12 +4,21 @@
 #include "command/scene/executor.hpp"
 #include "editor/editor_selection.hpp"
 #include "scene/entity.hpp"
+#include "scene/hierarchy.hpp"
 
 #include <memory>
+#include <optional>
+#include <string>
 #include <string_view>
+
+#include "schema/value.hpp"
 
 namespace delta::grfx::scene {
     class World;
+}
+
+namespace delta::grfx::schema {
+    class SchemaRegistry;
 }
 
 namespace delta::grfx::editor {
@@ -20,11 +29,6 @@ namespace delta::grfx::editor {
       public:
         EditorCommandHost();
 
-        [[nodiscard]] command::CommandChangeFlags executeCommand(
-            scene::World                     &world,
-            EditorSelection                  &selection,
-            std::unique_ptr<command::Command> command
-        );
         [[nodiscard]] command::CommandChangeFlags executeAction(
             scene::World    &world,
             EditorSelection &selection,
@@ -35,6 +39,34 @@ namespace delta::grfx::editor {
             EditorSelection &selection,
             scene::EntityId  target_entity
         );
+        [[nodiscard]] command::CommandChangeFlags resetCameraPose(
+            scene::World    &world,
+            EditorSelection &selection,
+            scene::EntityId  target_entity
+        );
+        [[nodiscard]] command::CommandChangeFlags reparentEntity(
+            scene::World                  &world,
+            EditorSelection               &selection,
+            scene::EntityId                entity,
+            std::optional<scene::EntityId> parent
+        );
+        [[nodiscard]] command::CommandChangeFlags reparentEntityWithMode(
+            scene::World                  &world,
+            EditorSelection               &selection,
+            scene::EntityId                entity,
+            std::optional<scene::EntityId> parent,
+            scene::ReparentMode            mode
+        );
+        [[nodiscard]] command::CommandChangeFlags setSchemaProperty(
+            scene::World                 &world,
+            EditorSelection              &selection,
+            schema::SchemaRegistry const &registry,
+            scene::EntityId               entity,
+            std::string                   component_id,
+            std::string                   property_id,
+            schema::PropertyValue         before_value,
+            schema::PropertyValue         after_value
+        );
 
         [[nodiscard]] bool             canUndo() const noexcept;
         [[nodiscard]] bool             canRedo() const noexcept;
@@ -43,6 +75,12 @@ namespace delta::grfx::editor {
         [[nodiscard]] std::string_view actionName(std::string_view action_id) const;
 
       private:
+        [[nodiscard]] command::CommandChangeFlags executeCommand(
+            scene::World                     &world,
+            EditorSelection                  &selection,
+            std::unique_ptr<command::Command> command
+        );
+
         void registerCommandActions();
 
         command::SceneCommandExecutor executor_;

@@ -28,7 +28,7 @@ namespace delta::grfx::editor::imgui {
         scene::ScenePropertyAccessContext const &access;
         asset::AssetServer const                &asset_server;
         PropertyGrid                            &grid;
-        EditorComponentEditResult               &result;
+        EditorComponentEditReport               &result;
         MaterialInspector                       &material_inspector;
     };
 
@@ -55,7 +55,7 @@ namespace delta::grfx::editor::imgui {
             scene::ScenePropertyAccessContext const &access,
             asset::AssetServer const                &asset_server,
             PropertyGrid                            &grid,
-            EditorComponentEditResult               &result
+            EditorComponentEditReport               &result
         );
 
       private:
@@ -67,7 +67,7 @@ namespace delta::grfx::editor::imgui {
     void drawSchemaActions(
         scene::ComponentSchema const &component_schema,
         PropertyGrid                 &grid,
-        EditorComponentEditResult    &result
+        EditorComponentEditReport    &result
     );
 
 } // namespace delta::grfx::editor::imgui

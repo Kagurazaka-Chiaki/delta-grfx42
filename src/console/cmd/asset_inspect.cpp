@@ -22,10 +22,10 @@
 namespace delta::grfx::console {
     namespace {
 
-        [[nodiscard]] CommandResult assetInspectCommand(CommandInvocation const &invocation) {
+        [[nodiscard]] CommandReport assetInspectCommand(CommandInvocation const &invocation) {
             std::string const *asset_uri = optionValue(invocation, "asset");
             if (asset_uri == nullptr || asset_uri->empty()) {
-                return failureResult(2, "--asset is required.", "schema");
+                return failureReport(2, "--asset is required.", "schema");
             }
 
             std::string format = "text";
@@ -33,19 +33,19 @@ namespace delta::grfx::console {
                 format = *format_option;
             }
             if (format != "text" && format != "json") {
-                return failureResult(2, "Invalid --format value. Expected text or json.", "schema");
+                return failureReport(2, "Invalid --format value. Expected text or json.", "schema");
             }
 
             AssetSubsystem assets;
             core::Status   startup_status = assets.startup(AssetSubsystemConfig{});
             if (!core::ok(startup_status)) {
-                return failureResult(1, "asset startup failed: " + startup_status.error().message, "runtime");
+                return failureReport(1, "asset startup failed: " + startup_status.error().message, "runtime");
             }
 
             asset::AssetResolveResult const resolve_result = assets.server().resolveUri(*asset_uri);
             if (!core::ok(resolve_result)) {
                 assets.shutdown();
-                return failureResult(1, "asset resolve failed: " + resolve_result.error().message, "io");
+                return failureReport(1, "asset resolve failed: " + resolve_result.error().message, "io");
             }
 
             core::Result<asset::gltf::GltfDocument> document = asset::gltf::loadGltfDocument(
@@ -54,13 +54,13 @@ namespace delta::grfx::console {
             );
             if (!core::ok(document)) {
                 assets.shutdown();
-                return failureResult(1, "gltf load failed: " + document.error().message, "io");
+                return failureReport(1, "gltf load failed: " + document.error().message, "io");
             }
 
             asset::gltf::GltfFactImportResult facts = asset::gltf::importGltfFacts(*document);
             if (!core::ok(facts)) {
                 assets.shutdown();
-                return failureResult(1, "gltf fact import failed: " + facts.error().message, "runtime");
+                return failureReport(1, "gltf fact import failed: " + facts.error().message, "runtime");
             }
 
             asset::gltf::GltfStaticMeshCookResult static_mesh_products = asset::gltf::cookStaticMeshProductsFromGltf(
@@ -69,7 +69,7 @@ namespace delta::grfx::console {
             );
             if (!core::ok(static_mesh_products)) {
                 assets.shutdown();
-                return failureResult(1, "model cook failed: " + static_mesh_products.error().message, "runtime");
+                return failureReport(1, "model cook failed: " + static_mesh_products.error().message, "runtime");
             }
 
             std::vector<MaterialTextureInspectRef> texture_refs;
@@ -78,9 +78,9 @@ namespace delta::grfx::console {
                     appendMaterialTextureRefs(slot.default_material, texture_refs);
                 }
             }
-            std::vector<TextureLoadInspectResult> texture_loads = inspectTextureLoads(assets.server(), texture_refs);
+            std::vector<TextureLoadInspectReport> texture_loads = inspectTextureLoads(assets.server(), texture_refs);
 
-            CommandResult result;
+            CommandReport result;
             if (format == "json") {
                 result.stdout_lines.push_back(
                     assetInspectJson(

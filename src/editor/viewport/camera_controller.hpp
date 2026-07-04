@@ -5,6 +5,7 @@
 #include "editor/viewport/viewport_options.hpp"
 #include "scene/entity.hpp"
 
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -50,12 +51,12 @@ namespace delta::grfx::editor::viewport {
         [[nodiscard]] std::string_view viewportName() const noexcept;
         [[nodiscard]] bool             cursorCaptureRequested() const noexcept;
 
-        void syncFromCamera(scene::World const &world);
+        void syncFromCamera(scene::World const &world, std::optional<math::Vec3> focus = std::nullopt);
         void frameSphere(scene::World &world, math::Vec3 center, math::Scalar radius);
         void updateCamera(scene::World &world, CameraControllerInput const &input);
 
       private:
-        void syncRigFromCamera(camera::Camera const &camera) noexcept;
+        void syncRigFromCamera(camera::Camera const &camera, std::optional<math::Vec3> focus = std::nullopt) noexcept;
         void resetDragState() noexcept;
         void updateOrbitCamera(scene::World &world, scene::EntityId camera_entity, CameraControllerInput const &input);
         void updateFreeLookCamera(scene::World &world, scene::EntityId camera_entity, CameraControllerInput const &input);

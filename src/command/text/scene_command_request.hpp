@@ -3,6 +3,7 @@
 
 #include "scene/hierarchy.hpp"
 
+#include <optional>
 #include <string>
 #include <variant>
 
@@ -21,12 +22,17 @@ namespace delta::grfx::command::text {
         scene::ReparentMode mode = scene::ReparentMode::KeepWorld;
     };
 
+    struct CameraResetRequest {
+        std::optional<std::string> entity_ref;
+    };
+
     struct UndoRequest {};
 
     struct RedoRequest {};
 
     // SceneCommandRequest 是文本命令的 typed request，接近轻量 AST；它不是执行结果，也不持有 EntityId。
-    using SceneCommandRequest = std::variant<SceneTreeRequest, SelectRequest, ReparentRequest, UndoRequest, RedoRequest>;
+    using SceneCommandRequest =
+        std::variant<SceneTreeRequest, SelectRequest, ReparentRequest, CameraResetRequest, UndoRequest, RedoRequest>;
 
 } // namespace delta::grfx::command::text
 

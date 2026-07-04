@@ -62,8 +62,9 @@ namespace delta::grfx::render {
 
         return RenderView{
             {
-             .view       = view_matrix,
-             .projection = projection_matrix,
+             .view            = view_matrix,
+             .projection      = projection_matrix,
+             .camera_position = view.cameraPosition(),
              }
         };
     }

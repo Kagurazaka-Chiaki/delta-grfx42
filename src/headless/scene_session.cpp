@@ -18,13 +18,16 @@
 #include <utility>
 #include <variant>
 
+#include "feature/builtin.hpp"
+#include "feature/camera/commands.hpp"
+#include "feature/camera/world_camera.hpp"
 #include "persist/scene/scene_file.hpp"
 
 namespace delta::grfx::headless {
     namespace {
 
-        [[nodiscard]] HeadlessCommandResult failure(core::ErrorCode code, std::string message) {
-            return HeadlessCommandResult{
+        [[nodiscard]] HeadlessCommandReport failure(core::ErrorCode code, std::string message) {
+            return HeadlessCommandReport{
                 .status       = core::fail(code, std::move(message)),
                 .stdout_lines = {},
                 .flags        = command::CommandChangeFlags::None,
@@ -32,12 +35,12 @@ namespace delta::grfx::headless {
             };
         }
 
-        [[nodiscard]] HeadlessCommandResult success(
+        [[nodiscard]] HeadlessCommandReport success(
             std::vector<std::string>    lines,
             command::CommandChangeFlags flags = command::CommandChangeFlags::None,
             bool                        dirty = false
         ) {
-            return HeadlessCommandResult{
+            return HeadlessCommandReport{
                 .status       = {},
                 .stdout_lines = std::move(lines),
                 .flags        = flags,
@@ -68,11 +71,11 @@ namespace delta::grfx::headless {
         return status;
     }
 
-    HeadlessCommandResult SceneCommandSession::sceneTree() const {
+    HeadlessCommandReport SceneCommandSession::sceneTree() const {
         return success(scene::formatSceneTree(world_));
     }
 
-    HeadlessCommandResult SceneCommandSession::select(std::string_view entity_ref) {
+    HeadlessCommandReport SceneCommandSession::select(std::string_view entity_ref) {
         core::Result<scene::EntityId> const entity = scene::resolveEntityRef(world_, entity_ref);
         if (!core::ok(entity)) {
             return failure(entity.error().code, entity.error().message);
@@ -82,7 +85,7 @@ namespace delta::grfx::headless {
         return success({"selected: " + scene::entityRefLabel(world_, *entity)}, command::CommandChangeFlags::Selection);
     }
 
-    HeadlessCommandResult SceneCommandSession::reparent(
+    HeadlessCommandReport SceneCommandSession::reparent(
         std::string_view    child_ref,
         std::string_view    parent_ref,
         scene::ReparentMode mode
@@ -102,7 +105,7 @@ namespace delta::grfx::headless {
             return failure(core::ErrorCode::InvalidArgument, validation.error().message);
         }
 
-        command::SceneCommandResult const command_result = executor_.executeCommand(
+        command::SceneCommandOutcome const command_result = executor_.executeCommand(
             world_,
             selection_,
             std::make_unique<command::ReparentEntityCommand>(*child, *parent, mode)
@@ -122,9 +125,42 @@ namespace delta::grfx::headless {
         );
     }
 
-    HeadlessCommandResult SceneCommandSession::execute(command::text::SceneCommandRequest const &request) {
+    HeadlessCommandReport SceneCommandSession::resetCamera(std::string_view entity_ref) {
+        core::Result<scene::EntityId> const entity = scene::resolveEntityRef(world_, entity_ref);
+        if (!core::ok(entity)) {
+            return failure(entity.error().code, entity.error().message);
+        }
+        if (!scene::hasCamera(world_, *entity)) {
+            return failure(core::ErrorCode::InvalidArgument, scene::entityRefLabel(world_, *entity) + " is not a camera.");
+        }
+
+        auto const                        &scene_registry = feature::builtinFeatureCatalog().sceneComponentRegistry();
+        command::SceneCommandOutcome const command_result = executor_.executeCommand(
+            world_,
+            selection_,
+            std::make_unique<command::ResetCameraCommand>(
+                scene_registry,
+                *entity,
+                scene::camera(world_, *entity),
+                selection_,
+                world_.settings().world_up
+            )
+        );
+        bool const changed = command::hasAny(command_result.flags);
+        if (changed) {
+            dirty_ = true;
+        }
+
+        return success(
+            {"camera reset: " + scene::entityRefLabel(world_, *entity)},
+            command_result.flags,
+            changed
+        );
+    }
+
+    HeadlessCommandReport SceneCommandSession::execute(command::text::SceneCommandRequest const &request) {
         return std::visit(
-            [this](auto const &typed_request) -> HeadlessCommandResult {
+            [this](auto const &typed_request) -> HeadlessCommandReport {
                 using RequestT = std::decay_t<decltype(typed_request)>;
                 if constexpr (std::is_same_v<RequestT, command::text::SceneTreeRequest>) {
                     return sceneTree();
@@ -132,14 +168,19 @@ namespace delta::grfx::headless {
                     return select(typed_request.entity_ref);
                 } else if constexpr (std::is_same_v<RequestT, command::text::ReparentRequest>) {
                     return reparent(typed_request.child_ref, typed_request.parent_ref, typed_request.mode);
+                } else if constexpr (std::is_same_v<RequestT, command::text::CameraResetRequest>) {
+                    if (!typed_request.entity_ref.has_value()) {
+                        return failure(core::ErrorCode::InvalidArgument, "camera-reset requires a camera entity ref.");
+                    }
+                    return resetCamera(*typed_request.entity_ref);
                 } else if constexpr (std::is_same_v<RequestT, command::text::UndoRequest>) {
-                    command::SceneCommandResult const result = executor_.undo(world_, selection_);
+                    command::SceneCommandOutcome const result = executor_.undo(world_, selection_);
                     if (command::hasAny(result.flags)) {
                         dirty_ = true;
                     }
                     return success({"undo: " + std::string{executor_.redoName()}}, result.flags, command::hasAny(result.flags));
                 } else if constexpr (std::is_same_v<RequestT, command::text::RedoRequest>) {
-                    command::SceneCommandResult const result = executor_.redo(world_, selection_);
+                    command::SceneCommandOutcome const result = executor_.redo(world_, selection_);
                     if (command::hasAny(result.flags)) {
                         dirty_ = true;
                     }

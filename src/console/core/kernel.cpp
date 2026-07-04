@@ -7,7 +7,7 @@
 namespace delta::grfx::console {
     namespace {
 
-        [[nodiscard]] CommandResult successResult() {
+        [[nodiscard]] CommandReport successReport() {
             return {
                 .exit_code      = 0,
                 .stdout_lines   = {},
@@ -23,7 +23,7 @@ namespace delta::grfx::console {
         return registry_.registerCommand(std::move(spec), std::move(executor));
     }
 
-    CommandResult ConsoleKernel::execute(CommandInvocation const &invocation) const {
+    CommandReport ConsoleKernel::execute(CommandInvocation const &invocation) const {
         RegisteredCommand const *command = registry_.find(invocation.command_name);
         if (command == nullptr) {
             return {
@@ -35,12 +35,12 @@ namespace delta::grfx::console {
             };
         }
 
-        CommandResult validation = validateInvocation(invocation, command->spec);
+        CommandReport validation = validateInvocation(invocation, command->spec);
         if (!validation.succeeded()) {
             return validation;
         }
 
-        CommandResult result = command->executor(invocation);
+        CommandReport result = command->executor(invocation);
         if (result.error_category.empty()) {
             result.error_category = result.succeeded() ? "ok" : "command_failed";
         }
@@ -51,7 +51,7 @@ namespace delta::grfx::console {
         return registry_.commands();
     }
 
-    CommandResult ConsoleKernel::validateInvocation(
+    CommandReport ConsoleKernel::validateInvocation(
         CommandInvocation const &invocation,
         CommandSpec const       &spec
     ) const {
@@ -80,7 +80,7 @@ namespace delta::grfx::console {
             }
         }
 
-        return successResult();
+        return successReport();
     }
 
 } // namespace delta::grfx::console

@@ -125,8 +125,8 @@ namespace delta::grfx::editor::imgui {
 
     } // namespace
 
-    ViewportHeaderResult ViewportHeader::draw(ViewportHeaderDesc desc) {
-        ViewportHeaderResult result{};
+    ViewportHeaderReport ViewportHeader::draw(ViewportHeaderDesc desc) {
+        ViewportHeaderReport result{};
         float const          content_min_x = ImGui::GetCursorPosX();
         float const          width         = ImGui::GetContentRegionAvail().x;
         bool const           compact       = width < 520.0F;
